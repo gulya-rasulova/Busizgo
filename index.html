@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Busizgo – Canlı Marşrut Kanalları</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="top-bar">
+    <h1>🚌 Busizgo</h1>
+    <p class="route-badge" id="activeRouteLabel">141E · Qala – Mərdəkan – Koroğlu m/s</p>
+    <div class="online-badge">
+      <span class="online-dot"></span> <span id="onlineCount">1</span> nəfər onlayn
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Kanallar və Yeni Kanal Açmaq -->
+    <section class="card">
+      <div class="channels-list" id="channelsList"></div>
+      <div class="add-channel-row">
+        <input type="text" id="newChannelInput" placeholder="Yeni avtobus (məs: 171)" maxlength="10" />
+        <button class="add-btn" onclick="createOrOpenChannel()">+ Kanal aç (+10 xal)</button>
+      </div>
+    </section>
+
+    <!-- Xəritə (yalnız 141E üçün görünür) -->
+    <div id="map"></div>
+
+    <!-- Canlı Çat & İtiraflar -->
+    <section class="card">
+      <div class="chat-header">
+        <h3 id="chatTitle">💬 141E Canlı Kanal</h3>
+        <span id="myScore" class="score-badge">Xal: 0</span>
+      </div>
+
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <!-- 1 kliklə hazır teqlər -->
+      <div class="quick-tags">
+        <button class="tag-btn" onclick="sendQuickMessage('🔴 Tıxac var')">🔴 Tıxac</button>
+        <button class="tag-btn" onclick="sendQuickMessage('🟢 Yol açıqdır')">🟢 Açıqdır</button>
+        <button class="tag-btn" onclick="sendQuickMessage('🚌 Avtobus gəldi')">🚌 Gəldi</button>
+        <button class="tag-btn" onclick="sendQuickMessage('⚠️ Doludur, minmək olmur')">⚠️ Doludur</button>
+      </div>
+
+      <div class="chat-controls">
+        <div class="nick-row">
+          <input type="text" id="nicknameInput" placeholder="Ləqəbin (məs: QalaKəşfiyyatçısı)" maxlength="20" />
+          <label class="anon-label">
+            <input type="checkbox" id="anonCheck" /> 🕵️ Anonim
+          </label>
+        </div>
+        <div class="msg-row">
+          <input type="text" id="messageInput" placeholder="Tıxac, xəbər və ya itiraf yaz..." maxlength="200" />
+          <button class="send-btn" onclick="sendMessage()">Gö
