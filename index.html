@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Busizgo – Canlı Marşrut Kanalları</title>
+  <title>Busizgo – Yolçuluq chat</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -11,7 +11,7 @@
 
   <header class="top-bar">
     <h1>🚌 Busizgo</h1>
-    <p class="route-badge" id="activeRouteLabel">141E · Qala – Mərdəkan – Koroğlu m/s</p>
+    <p class="route-badge" id="activeRouteLabel">Canlı Yol Xəbərləri</p>
     <div class="online-badge">
       <span class="online-dot"></span> <span id="onlineCount">1</span> nəfər onlayn
     </div>
@@ -33,19 +33,23 @@
     <!-- Canlı Çat & İtiraflar -->
     <section class="card">
       <div class="chat-header">
-        <h3 id="chatTitle">💬 141E Canlı Kanal</h3>
+        <h3 id="chatTitle">💬 Canlı Marşrut Çatı</h3>
         <span id="myScore" class="score-badge">Xal: 0</span>
       </div>
 
       <div id="chatMessages" class="chat-messages"></div>
 
-      <!-- 1 kliklə hazır teqlər -->
+            <!-- 1 kliklə hazır teqlər -->
       <div class="quick-tags">
         <button class="tag-btn" onclick="sendQuickMessage('🔴 Tıxac var')">🔴 Tıxac</button>
         <button class="tag-btn" onclick="sendQuickMessage('🟢 Yol açıqdır')">🟢 Açıqdır</button>
         <button class="tag-btn" onclick="sendQuickMessage('🚌 Avtobus gəldi')">🚌 Gəldi</button>
+        <button class="tag-btn" onclick="sendQuickMessage('⏳ Çox gözlədim, hələ yoxdur')">⏳ Çox gözlədim</button>
+        <button class="tag-btn" onclick="sendQuickMessage('💨 Dayanmadan ötüb keçdi!')">💨 Ötüb keçdi</button>
         <button class="tag-btn" onclick="sendQuickMessage('⚠️ Doludur, minmək olmur')">⚠️ Doludur</button>
+        <button class="tag-btn" onclick="sendQuickMessage('❄️ İçərisi çox soyuqdur')">❄️ Soyuqdur</button>
       </div>
+
 
       <div class="chat-controls">
         <div class="nick-row">
@@ -55,5 +59,31 @@
           </label>
         </div>
         <div class="msg-row">
-          <input type="text" id="messageInput" placeholder="Tıxac, xəbər və ya itiraf yaz..." maxlength="200" />
-          <button class="send-btn" onclick="sendMessage()">Gö
+          <input type="text" id="messageInput" placeholder="Tıxac,xəbər və ya Etiraf yaz..." maxlength="200" />
+          <button class="send-btn" onclick="sendMessage()">Göndər</button>
+        </div>
+      </section>
+    <!-- Ayın Avtobusları (Səsvermə) -->
+    <section class="card">
+      <div class="poll-header">
+        <h3>🏆 Ayın Avtobusları</h3>
+        <span class="poll-sub">Səs ver (+5 xal)</span>
+      </div>
+      <div class="poll-tabs">
+        <button class="poll-tab active" onclick="switchPollType('rahat', this)">🏆 Ayın Ən Rahat Avtobusu</button>
+        <button class="poll-tab" onclick="switchPollType('problemli', this)">⚠️ Ayın Ən Problemli Avtobusu</button>
+        <button class="poll-tab" onclick="switchPollType('sürətli', this)">⚡️ Ayın Ən Sürətli Avtobusu</button>
+        
+      </div>
+      <div id="pollList" class="poll-list"></div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+          
