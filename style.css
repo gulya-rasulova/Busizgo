@@ -1,9 +1,4 @@
-
-/* =================================
-   BUSIZGO – MAIN DESIGN 2026
-================================= */
-
-  {
+{
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -286,7 +281,7 @@ body {
   line-height: 1;
 }
 
-.more-btn:active {
+.msg-menu-btn:active {
   background: rgba(100,116,139,0.15);
 }
 
