@@ -1,46 +1,65 @@
-* {
+
+/* =================================
+   BUSIZGO – MAIN DESIGN 2026
+================================= */
+
+  {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
   font-family: system-ui, -apple-system, sans-serif;
 }
 
+:root {
+  --primary: #2563eb;
+  --dark: #0f172a;
+  --bg: #f1f5f9;
+  --white: #ffffff;
+  --border: #e2e8f0;
+  --muted: #64748b;
+  --green: #d9fdd3;
+}
+
 body {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--bg);
+  color: var(--dark);
   padding-bottom: 30px;
 }
 
-/* Yuxarı başlıq */
+/* =================================
+   HEADER
+================================= */
+
 .top-bar {
-  background: #0f172a;
-  color: #fff;
+  background: var(--dark);
+  color: white;
   text-align: center;
-  padding: 14px 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  padding: 17px 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.12);
 }
 
 .top-bar h1 {
-  font-size: 22px;
-  letter-spacing: 0.5px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
 }
 
 .route-badge {
   font-size: 13px;
   color: #94a3b8;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .online-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: rgba(34, 197, 94, 0.2);
+  gap: 7px;
+  background: rgba(34,197,94,0.15);
   color: #86efac;
-  padding: 3px 10px;
-  border-radius: 20px;
+  padding: 5px 12px;
+  border-radius: 30px;
   font-size: 12px;
-  margin-top: 6px;
+  margin-top: 9px;
 }
 
 .online-dot {
@@ -50,223 +69,329 @@ body {
   border-radius: 50%;
 }
 
-/* Əsas konteyner və kartlar */
+/* =================================
+   MAIN CONTAINER
+================================= */
+
 .container {
-  max-width: 560px;
-  margin: 12px auto;
+  width: 100%;
+  max-width: 600px;
+  margin: 16px auto;
   padding: 0 12px;
 }
 
 .card {
-  background: #fff;
-  border-radius: 14px;
-  padding: 12px;
-  margin-bottom: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  background: var(--white);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 12px rgba(15,23,42,0.045);
+  border: 1px solid rgba(226,232,240,0.6);
 }
 
-/* Kanallar */
+/* =================================
+   CHANNELS – HORIZONTAL
+================================= */
+
 .channels-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 9px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0 12px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.channels-list::-webkit-scrollbar {
+  display: none;
 }
 
 .channel-pill {
-  padding: 6px 12px;
-  border-radius: 20px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 10px 19px;
+  border-radius: 25px;
   border: 1px solid #cbd5e1;
   background: #f8fafc;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
+  transition: 0.2s;
 }
 
 .channel-pill.active {
-  background: #2563eb;
-  color: #fff;
-  border-color: #2563eb;
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
 }
+
+.channel-pill:active {
+  transform: scale(0.96);
+}
+
+/* =================================
+   ADD CHANNEL
+================================= */
 
 .add-channel-row {
   display: flex;
-  gap: 8px;
+  gap: 9px;
+  align-items: stretch;
 }
 
 .add-channel-row input {
+  min-width: 0;
   flex: 1;
-  padding: 8px 10px;
+  padding: 13px;
   border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 13px;
+  border-radius: 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+.add-channel-row input:focus,
+.nick-row input:focus,
+.msg-row input:focus {
+  border-color: var(--primary);
 }
 
 .add-btn {
-  background: #0f172a;
-  color: #fff;
+  background: var(--dark);
+  color: white;
   border: none;
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: 11px 14px;
+  border-radius: 12px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
-/* Xəritə */
-#map {
-  height: 220px;
-  width: 100%;
-  border-radius: 14px;
-  margin-bottom: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  z-index: 1;
-}
+/* =================================
+   CHAT HEADER
+================================= */
 
-.bus-marker {
-  width: 34px;
-  height: 34px;
-  background: #fff;
-  border: 3px solid #22c55e;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-}
-
-/* Canlı Çat */
 .chat-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .chat-header h3 {
-  font-size: 16px;
+  font-size: 17px;
+  font-weight: 750;
 }
 
 .score-badge {
   background: #eff6ff;
   color: #1d4ed8;
-  padding: 4px 10px;
+  padding: 6px 11px;
   border-radius: 20px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
+/* =================================
+   WHATSAPP STYLE CHAT
+================================= */
+
 .chat-messages {
-  max-height: 280px;
+  max-height: 340px;
+  min-height: 100px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px;
+  gap: 12px;
+  padding: 14px 9px;
   background: #f8fafc;
-  border-radius: 10px;
-  margin-bottom: 10px;
+  border-radius: 15px;
+  margin-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
 .msg-item {
+  position: relative;
+  width: fit-content;
   max-width: 82%;
   align-self: flex-start;
-  background: #fff;
+  background: white;
+  color: #1e293b;
   border: 1px solid #e2e8f0;
-  border-radius: 12px 12px 12px 2px;
-  padding: 8px 10px;
+  border-radius: 14px 14px 14px 4px;
+  padding: 11px 38px 11px 12px;
   font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 
 .msg-item.mine {
   align-self: flex-end;
-  background: #dbeafe;
-  border-color: #93c5fd;
-  border-radius: 12px 12px 2px 12px;
+  background: var(--green);
+  border-color: #b8e6ae;
+  border-radius: 14px 14px 4px 14px;
 }
 
 .msg-top {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 5px;
   font-size: 11px;
   color: #64748b;
-  margin-bottom: 3px;
 }
 
 .msg-author {
-  font-weight: 700;
-  color: #0f172a;
+  font-weight: 750;
+  color: #2563eb;
 }
 
 .msg-author.anon {
   color: #7c3aed;
 }
 
-.msg-footer {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 4px;
+.msg-item.mine .msg-author {
+  color: #16845b;
 }
 
-.report-btn {
-  background: none;
+/* =================================
+   MESSAGE MENU
+================================= */
+
+.msg-actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.more-btn {
+  width: 27px;
+  height: 27px;
   border: none;
-  color: #94a3b8;
-  font-size: 11px;
+  background: transparent;
+  color: #64748b;
+  border-radius: 7px;
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.more-btn:active {
+  background: rgba(100,116,139,0.15);
+}
+
+.msg-menu {
+  position: absolute;
+  right: 0;
+  top: 30px;
+  z-index: 100;
+  min-width: 155px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.15);
+  overflow: hidden;
+}
+
+.msg-menu[hidden] {
+  display: none;
+}
+
+.msg-menu button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  background: white;
+  text-align: left;
+  font-size: 13px;
   cursor: pointer;
 }
 
-.report-btn:hover {
-  color: #ef4444;
+.msg-menu button:active {
+  background: #f1f5f9;
 }
 
-/* 1 kliklə hazır teqlər */
+.msg-menu .delete-option {
+  color: #dc2626;
+}
+
+/* =================================
+   QUICK STATUS BUTTONS
+================================= */
+
 .quick-tags {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 8px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 5px 0 12px;
+  margin-bottom: 5px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.quick-tags::-webkit-scrollbar {
+  display: none;
 }
 
 .tag-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
   background: #f1f5f9;
   border: 1px solid #cbd5e1;
-  border-radius: 16px;
-  padding: 5px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
+  border-radius: 25px;
+  padding: 10px 15px;
+  font-size: 13px;
+  font-weight: 650;
   color: #0f172a;
+  cursor: pointer;
+  transition: 0.15s;
 }
 
 .tag-btn:active {
   background: #dbeafe;
-  border-color: #2563eb;
+  border-color: var(--primary);
+  transform: scale(0.96);
 }
 
-/* Mesaj yazma hissəsi */
+/* =================================
+   CHAT CONTROLS
+================================= */
+
 .chat-controls {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .nick-row,
 .msg-row {
   display: flex;
-  gap: 8px;
+  gap: 9px;
   align-items: center;
 }
 
 .nick-row input[type="text"],
 .msg-row input[type="text"] {
+  min-width: 0;
   flex: 1;
-  padding: 9px 10px;
+  padding: 12px;
   border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 14px;
+  outline: none;
 }
 
 .anon-label {
@@ -274,86 +399,117 @@ body {
   white-space: nowrap;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+}
+
+.anon-label input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
 }
 
 .send-btn {
-  background: #2563eb;
-  color: #fff;
+  background: var(--primary);
+  color: white;
   border: none;
-  padding: 9px 14px;
-  border-radius: 8px;
-  font-weight: 600;
+  padding: 12px 17px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 750;
   cursor: pointer;
+  white-space: nowrap;
 }
 
-/* Ayın Avtobusları (Səsvermə) */
+.send-btn:active,
+.vote-btn:active,
+.add-btn:active {
+  transform: scale(0.97);
+}
+
+/* =================================
+   MONTHLY BUS AWARDS
+================================= */
+
 .poll-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .poll-header h3 {
-  font-size: 16px;
+  font-size: 17px;
+  font-weight: 750;
 }
 
 .poll-sub {
   font-size: 12px;
-  color: #64748b;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .poll-tabs {
   display: flex;
-  gap: 6px;
-  margin-bottom: 12px;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  scrollbar-width: none;
+}
+
+.poll-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .poll-tab {
-  flex: 1;
-  padding: 7px 6px;
-  border-radius: 8px;
+  flex: 1 0 120px;
+  min-height: 65px;
+  padding: 10px 8px;
+  border-radius: 12px;
   border: 1px solid #cbd5e1;
   background: #f8fafc;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.4;
   cursor: pointer;
 }
 
 .poll-tab.active {
-  background: #0f172a;
-  color: #fff;
-  border-color: #0f172a;
+  background: var(--dark);
+  color: white;
+  border-color: var(--dark);
 }
 
 .poll-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .poll-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 11px;
 }
 
 .poll-info {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  min-width: 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .poll-rank {
-  width: 22px;
-  height: 22px;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
   background: #e2e8f0;
   border-radius: 50%;
   display: inline-flex;
@@ -368,17 +524,89 @@ body {
 }
 
 .vote-btn {
-  background: #2563eb;
-  color: #fff;
+  background: var(--primary);
+  color: white;
   border: none;
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .vote-btn:disabled {
   background: #94a3b8;
   cursor: default;
+}
+
+/* =================================
+   MOBILE RESPONSIVE
+================================= */
+
+@media (max-width: 400px) {
+  .container {
+    padding: 0 9px;
+  }
+
+  .card {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .top-bar h1 {
+    font-size: 23px;
+  }
+
+  .chat-header h3 {
+    font-size: 15px;
+  }
+
+  .msg-item {
+    max-width: 88%;
+  }
+
+  .nick-row {
+    flex-wrap: wrap;
+  }
+
+  .nick-row input[type="text"] {
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .anon-label {
+    margin-left: 2px;
+  }
+
+  .add-btn {
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .poll-header h3 {
+    font-size: 15px;
+  }
+}
+
+/* =================================
+   BUTTON & INPUT POLISH
+================================= */
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+input {
+  color: #0f172a;
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
 }
