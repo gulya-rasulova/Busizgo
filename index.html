@@ -102,13 +102,20 @@
     </div>
 
     <!-- TAB 2: REYTİNQ (HƏFTƏNİN FƏAL SƏRNİŞİNLƏRİ) -->
-    <div id="tab-rank" class="tab-view" hidden>
-      <div class="panel-pad">
-        <h2 class="section-title">Həftənin fəal sərnişinləri</h2>
-        <p class="section-sub">Faydalı yol xəbərləri və aktiv iştiraka görə xal topla.</p>
-        <div id="leaderboardList" class="rank-list"></div>
-      </div>
-    </div>
+    <div class="panel-pad">
+  <div class="rank-header-row">
+    <h2 class="section-title" style="margin:0;">Reytinq</h2>
+    <button type="button" class="info-chip-btn" onclick="openModal('pointsInfoModal')">ℹ️ Xallar necə qazanılır?</button>
+  </div>
+  <p class="section-sub">Faydalı yol xəbərləri və aktiv iştiraka görə xal topla.</p>
+
+  <div class="rank-tabs">
+    <button type="button" class="rank-tab-btn active" onclick="setRankMode('weekly', this)">Həftəlik</button>
+    <button type="button" class="rank-tab-btn" onclick="setRankMode('total', this)">Ümumi</button>
+  </div>
+
+  <div id="leaderboardList" class="rank-list"></div>
+</div>
 
     <!-- TAB 3: PROFİL -->
     <div id="tab-profile" class="tab-view" hidden>
@@ -319,6 +326,27 @@
         <button class="settings-link danger" onclick="logoutUser()">🚪 Hesabdan çıxış</button>
         <button class="settings-link danger" onclick="deleteAccount()">🗑️ Hesabı sil</button>
       </div>
+    </div>
+  </div>
+</div>
+<!-- MODAL: XALLAR NECƏ QAZANILIR? -->
+<div id="pointsInfoModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Xallar necə qazanılır?</h3>
+      <button type="button" class="icon-btn" onclick="closeModal('pointsInfoModal')">✕</button>
+    </div>
+    <ul class="points-info-list">
+      <li><span>💬 Yol xəbəri və ya mesaj yazmaq</span> <b>+1 xal</b></li>
+      <li><span>🚦 Yol vəziyyətinə səs vermək</span> <b>+1 xal</b></li>
+      <li><span>🚌 Yeni icma yaratmaq</span> <b>+10 xal</b></li>
+      <li><span>🗑️ Silinən mesaj</span> <b>-1 xal</b></li>
+    </ul>
+    <p class="modal-desc" style="margin-top:10px;">
+      <b>Həftəlik</b> reytinq hər Bazar ertəsi sıfırlanır. <b>Ümumi</b> xallar isə heç vaxt silinmir və profil statusunu müəyyən edir.
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" style="width:100%;" onclick="closeModal('pointsInfoModal')">Başa düşdüm</button>
     </div>
   </div>
 </div>
