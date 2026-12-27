@@ -1,9 +1,3 @@
-/* =========================================
-   BUSIZGO – MAIN JAVASCRIPT
-   Firebase + Live Chat + Channels + Awards
-   ========================================= */
-
-// 1. FIREBASE CONNECTION
 const firebaseConfig = {
   apiKey: "AIzaSyB_wz3tk_erp5yGLI0RYB5kf7TTC9_l6Sw",
   authDomain: "baku-bus-f7a23.firebaseapp.com",
@@ -18,157 +12,360 @@ const firebaseConfig = {
 if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
+const auth = firebase.auth();
 const db = firebase.database();
 
-// 2. USER ID
-let myClientId = localStorage.getItem("busizgoClientId");
-if (!myClientId) {
-  myClientId = "u_" + Math.random().toString(36).substring(2, 10);
-  localStorage.setItem("busizgoClientId", myClientId);
-}
+// İstifadəçi vəziyyəti
+let currentUid = null;
+let myProfile = null; // { nickname, score, createdAt }
+let allChannels = {};
+let allUsers = {};
+let currentFilter = "all";
+let activeChannel = null;
+let chatRef = null;
+let statusRef = null;
 
-// 3. ONLINE USERS
-const onlineRef = db.ref("onlineUsers");
-const myOnlineRef = onlineRef.child(myClientId);
-myOnlineRef.set(true);
-myOnlineRef.onDisconnect().remove();
-onlineRef.on("value", (snapshot) => {
-  document.getElementById("onlineCount").textContent = snapshot.numChildren() || 1;
+// Firebase Anonymous Auth (baxmaq üçün açıq, yazmaq üçün qeydiyyat/nickname)
+auth.signInAnonymously().catch((err) => console.error("Auth error:", err));
+
+auth.onAuthStateChanged(async (user) => {
+  if (!user) return;
+  currentUid = user.uid;
+
+  // Onlayn sayğac
+  const myOnlineRef = db.ref(`onlineUsers/${currentUid}`);
+  myOnlineRef.set(true);
+  myOnlineRef.onDisconnect().remove();
+
+  // Profili yüklə
+  db.ref(`users/${currentUid}`).on("value", (snap) => {
+    myProfile = snap.val();
+    updateAuthUI();
+    renderOwnerRequests();
+  });
 });
 
-// 4. SCORE SYSTEM
-let myScore = Number(localStorage.getItem("busUserScore")) || 0;
-let myNick = localStorage.getItem("busUserNick") || "";
-document.getElementById("nicknameInput").value = myNick;
+db.ref("onlineUsers").on("value", (snap) => {
+  document.getElementById("onlineCount").textContent = snap.numChildren() || 1;
+});
 
-function updateScore() {
-  document.getElementById("myScore").textContent = `Xal: ${myScore}`;
-  localStorage.setItem("busUserScore", myScore);
-}
+db.ref("users").on("value", (snap) => {
+  allUsers = snap.val() || {};
+  renderLeaderboard();
+});
 
-function addScore(points) {
-  myScore += points;
-  updateScore();
-}
-updateScore();
-
-// 5. CHANNEL SYSTEM
+// İlkin ictimai marşrutlar
 const channelsRef = db.ref("channels");
-let activeChannel = "141E";
-let chatRef = null;
-let allChannelsCache = ["141E"];
-
-channelsRef.child("141E").once("value", (snapshot) => {
-  if (!snapshot.exists()) {
-    channelsRef.child("141E").set({ name: "141E", createdAt: Date.now() });
+channelsRef.once("value", (snap) => {
+  if (!snap.exists()) {
+    channelsRef.set({
+      "5": { name: "5 nömrəli avtobus", type: "public", createdAt: Date.now() },
+      "65": { name: "65 nömrəli avtobus", type: "public", createdAt: Date.now() },
+      "141E": { name: "141E sərnişinləri", type: "public", createdAt: Date.now() },
+      "199": { name: "199 nömrəli avtobus", type: "public", createdAt: Date.now() }
+    });
   }
 });
 
-channelsRef.on("value", (snapshot) => {
-  const listEl = document.getElementById("channelsList");
-  listEl.innerHTML = "";
-  const data = snapshot.val() || {};
-  allChannelsCache = Object.keys(data).sort();
-
-  allChannelsCache.forEach((code) => {
-    const btn = document.createElement("button");
-    btn.className = "channel-pill" + (code === activeChannel ? " active" : "");
-    btn.textContent = code;
-    btn.onclick = () => switchChannel(code);
-    listEl.appendChild(btn);
-  });
-  renderPoll();
+channelsRef.on("value", (snap) => {
+  allChannels = snap.val() || {};
+  renderGroupsList();
+  renderOwnerRequests();
 });
 
-// CREATE CHANNEL
-function createOrOpenChannel() {
-  const input = document.getElementById("newChannelInput");
-  const raw = input.value.trim().toUpperCase().replace(/\s+/g, "");
-  if (!raw) return;
+// Ekran & Tab idarəetməsi
+function enterApp() {
+  document.getElementById("splashScreen").hidden = true;
+  document.getElementById("mainScreen").hidden = false;
+}
 
-  if (!/^[A-Z0-9-]{1,10}$/.test(raw)) {
-    alert("Kanal adı yalnız hərf, rəqəm və tire ilə yazılmalıdır.");
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab-view").forEach((v) => (v.hidden = true));
+  document.getElementById(`tab-${name}`).hidden = false;
+  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function openModal(id) { document.getElementById(id).hidden = false; }
+function closeModal(id) { document.getElementById(id).hidden = true; }
+function openAuthModal() { openModal("authModal"); }
+
+function openCreateGroupModal() {
+  if (!myProfile) {
+    openAuthModal();
+    return;
+  }
+  openModal("createGroupModal");
+}
+
+// Qeydiyyat (Nickname seçimi)
+async function registerUser() {
+  if (!currentUid) return;
+  const nick = document.getElementById("authNickInput").value.trim();
+  if (nick.length < 2) {
+    alert("Zəhmət olmasa ən azı 2 simvollu ləqəb seç.");
     return;
   }
 
-  channelsRef.child(raw).once("value", (snapshot) => {
-    if (!snapshot.exists()) {
-      channelsRef.child(raw).set({ name: raw, createdAt: Date.now() });
-      addScore(10);
-      alert(`Təbriklər! ${raw} kanalını açdın (+10 xal)!`);
-    }
-    input.value = "";
-    switchChannel(raw);
+  await db.ref(`users/${currentUid}`).set({
+    nickname: nick,
+    score: 0,
+    createdAt: Date.now()
+  });
+
+  document.getElementById("authNickInput").value = "";
+  closeModal("authModal");
+  updateAuthUI();
+}
+
+function updateAuthUI() {
+  const headerBtn = document.getElementById("headerAuthBtn");
+  const guestBar = document.getElementById("guestBar");
+  const memberBar = document.getElementById("memberBar");
+  const pNick = document.getElementById("profileNick");
+  const pStatus = document.getElementById("profileStatus");
+  const pAvatar = document.getElementById("profileAvatar");
+  const pScore = document.getElementById("profileScore");
+  const pBadge = document.getElementById("profileBadge");
+  const pAction = document.getElementById("profileActionBox");
+  const scoreChip = document.getElementById("chatScoreChip");
+
+  if (myProfile) {
+    const score = Number(myProfile.score) || 0;
+    headerBtn.textContent = myProfile.nickname;
+    guestBar.hidden = true;
+    memberBar.hidden = false;
+    pNick.textContent = myProfile.nickname;
+    pStatus.textContent = "Qeydiyyatlı sərnişin";
+    pAvatar.textContent = myProfile.nickname[0].toUpperCase();
+    pScore.textContent = score;
+    pBadge.textContent = score >= 100 ? "Veteran" : score >= 30 ? "Fəal" : "Sərnişin";
+    scoreChip.textContent = `Xal: ${score}`;
+    pAction.innerHTML = "";
+  } else {
+    headerBtn.textContent = "Daxil ol";
+    guestBar.hidden = false;
+    memberBar.hidden = true;
+    pNick.textContent = "Qonaq sərnişin";
+    pStatus.textContent = "Yalnız baxmaq rejimi";
+    pAvatar.textContent = "?";
+    pScore.textContent = "0";
+    pBadge.textContent = "Qonaq";
+    scoreChip.textContent = "Qonaq";
+    pAction.innerHTML = `<button class="btn-primary" style="width:100%;" onclick="openAuthModal()">Hesab yarat və qoşul</button>`;
+  }
+}
+
+function addScore(points) {
+  if (!currentUid || !myProfile) return;
+  db.ref(`users/${currentUid}/score`).transaction((c) => (c || 0) + points);
+}
+
+// İcmalar siyahısı (Axtarış + Filtr)
+function setGroupFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+  btn.classList.add("active");
+  renderGroupsList();
+}
+
+function renderGroupsList() {
+  const container = document.getElementById("groupsList");
+  const q = document.getElementById("groupSearchInput").value.trim().toLowerCase();
+  container.innerHTML = "";
+
+  const entries = Object.entries(allChannels).filter(([code, info]) => {
+    const type = info.type || "public";
+    if (currentFilter !== "all" && type !== currentFilter) return false;
+    const name = (info.name || code).toLowerCase();
+    return code.toLowerCase().includes(q) || name.includes(q);
+  });
+
+  if (!entries.length) {
+    container.innerHTML = `<p style="text-align:center;color:#667085;padding:30px 16px;font-size:14px;">İcma tapılmadı.</p>`;
+    return;
+  }
+
+  entries.forEach(([code, info]) => {
+    const type = info.type || "public";
+    const msgs = info.chat ? Object.values(info.chat).filter((m) => !m.deleted) : [];
+    const last = msgs.length ? msgs[msgs.length - 1] : null;
+    const preview = last ? `${last.author}: ${last.text}` : "Hələ mesaj yoxdur";
+    const time = last ? formatTime(last.time) : "";
+
+    const row = document.createElement("div");
+    row.className = "group-row";
+    row.onclick = () => handleGroupClick(code);
+    row.innerHTML = `
+      <div class="group-avatar">${escapeHtml(code.slice(0, 4))}</div>
+      <div class="group-mid">
+        <div class="group-top">
+          <span class="group-name">${escapeHtml(info.name || code)}</span>
+          <span class="group-time">${time}</span>
+        </div>
+        <div class="group-bottom">
+          <span class="group-preview">${escapeHtml(preview)}</span>
+          ${type === "private" ? `<span class="tag-private">🔒 Özəl</span>` : ""}
+        </div>
+      </div>
+    `;
+    container.appendChild(row);
   });
 }
 
-// 6. SWITCH CHANNEL
-function switchChannel(channelCode) {
-  if (chatRef) {
-    chatRef.off();
+// Yeni icma yarat
+async function createGroup() {
+  if (!myProfile) { openAuthModal(); return; }
+  const code = document.getElementById("newCodeInput").value.trim().toUpperCase().replace(/\s+/g, "");
+  const name = document.getElementById("newNameInput").value.trim() || `${code} sərnişinləri`;
+  const type = document.querySelector('input[name="grpType"]:checked').value;
+
+  if (!/^[A-Z0-9-]{1,10}$/.test(code)) {
+    alert("Marşrut kodu yalnız hərf, rəqəm və tire olmalıdır.");
+    return;
   }
-  activeChannel = channelCode;
 
-  document.getElementById("activeRouteLabel").textContent =
-    `Marşrut: ${channelCode} · Yolçuluq çatı`;
-  document.getElementById("chatTitle").textContent = `💬 ${channelCode} Canlı Kanal`;
+  const snap = await channelsRef.child(code).once("value");
+  if (!snap.exists()) {
+    await channelsRef.child(code).set({
+      name,
+      type,
+      ownerId: currentUid,
+      createdAt: Date.now(),
+      members: { [currentUid]: true }
+    });
+    addScore(10);
+  }
 
-  document.querySelectorAll(".channel-pill").forEach((btn) => {
-    btn.classList.toggle("active", btn.textContent === channelCode);
-  });
+  document.getElementById("newCodeInput").value = "";
+  document.getElementById("newNameInput").value = "";
+  closeModal("createGroupModal");
+  openChat(code);
+}
 
-  chatRef = db.ref(`channels/${channelCode}/chat`);
-  chatRef.limitToLast(40).on("value", (snapshot) => {
-    const container = document.getElementById("chatMessages");
-    container.innerHTML = "";
-    const data = snapshot.val();
+// Qrupa klikləmə (Özəl qrupda icazə/sorğu yoxlaması)
+async function handleGroupClick(code) {
+  const info = allChannels[code];
+  if (!info) return;
 
-    if (!data) {
-      container.innerHTML = `
-        <div class="empty-chat" style="text-align:center;color:#94a3b8;font-size:13px;padding:16px 0;">
-          <p>Hələ mesaj yoxdur.</p>
-          <p>İlk yazan sən ol! 🚌</p>
+  if (info.type === "private") {
+    const isOwner = info.ownerId === currentUid;
+    const isMember = info.members && info.members[currentUid];
+    if (!isOwner && !isMember) {
+      if (!myProfile) {
+        alert("Özəl qrupa qoşulma sorğusu göndərmək üçün əvvəlcə hesab yarat.");
+        openAuthModal();
+        return;
+      }
+      if (confirm(`"${info.name}" özəl qrupdur. Qoşulma sorğusu göndərilsin?`)) {
+        await db.ref(`channels/${code}/joinRequests/${currentUid}`).set({
+          nickname: myProfile.nickname,
+          time: Date.now()
+        });
+        alert("Sorğu qrup sahibinə göndərildi!");
+      }
+      return;
+    }
+  }
+  openChat(code);
+}
+
+// Qrup sahibinin sorğuları təsdiqləmə paneli
+function renderOwnerRequests() {
+  const box = document.getElementById("ownerRequestsBox");
+  const list = document.getElementById("ownerRequestsList");
+  list.innerHTML = "";
+  if (!currentUid) { box.hidden = true; return; }
+
+  let count = 0;
+  Object.entries(allChannels).forEach(([code, info]) => {
+    if (info.ownerId !== currentUid || !info.joinRequests) return;
+    Object.entries(info.joinRequests).forEach(([reqUid, req]) => {
+      count++;
+      const row = document.createElement("div");
+      row.className = "req-row";
+      row.innerHTML = `
+        <span><b>${escapeHtml(req.nickname)}</b> → ${escapeHtml(info.name)}</span>
+        <div class="req-btns">
+          <button class="btn-accept" onclick="decideRequest('${code}','${reqUid}',true)">Qəbul et</button>
+          <button class="btn-reject" onclick="decideRequest('${code}','${reqUid}',false)">Rədd et</button>
         </div>
       `;
+      list.appendChild(row);
+    });
+  });
+
+  box.hidden = count === 0;
+}
+
+async function decideRequest(code, reqUid, approve) {
+  if (approve) {
+    await db.ref(`channels/${code}/members/${reqUid}`).set(true);
+  }
+  await db.ref(`channels/${code}/joinRequests/${reqUid}`).remove();
+}
+
+// Çat aç / bağla
+function openChat(code) {
+  activeChannel = code;
+  const info = allChannels[code] || {};
+  document.getElementById("chatTitle").textContent = info.name || code;
+  document.getElementById("chatSub").textContent =
+    info.type === "private" ? "Özəl icma · Təsdiqlənmiş üzvlər" : `Marşrut ${code} · İctimai icma`;
+
+  document.getElementById("mainScreen").hidden = true;
+  document.getElementById("chatScreen").hidden = false;
+
+  // Yol vəziyyəti səsverməsi
+  if (statusRef) statusRef.off();
+  statusRef = db.ref(`channels/${code}/statusVotes`);
+  statusRef.on("value", (snap) => {
+    const v = snap.val() || {};
+    const keys = ["tixac", "aciq", "geldi", "dolu"];
+    const total = keys.reduce((s, k) => s + (Number(v[k]) || 0), 0);
+    keys.forEach((k) => {
+      const pct = total ? Math.round(((Number(v[k]) || 0) / total) * 100) : 0;
+      document.getElementById(`pct-${k}`).textContent = `${pct}%`;
+      document.getElementById(`bar-${k}`).style.width = `${pct}%`;
+    });
+  });
+
+  // Mesajlar
+  if (chatRef) chatRef.off();
+  chatRef = db.ref(`channels/${code}/chat`);
+  chatRef.limitToLast(50).on("value", (snap) => {
+    const container = document.getElementById("chatMessages");
+    container.innerHTML = "";
+    const data = snap.val();
+
+    if (!data) {
+      container.innerHTML = `<p style="text-align:center;color:#667085;padding:24px;font-size:13px;">Hələ mesaj yoxdur. İlk xəbəri sən yaz!</p>`;
       return;
     }
 
     Object.entries(data).forEach(([id, msg]) => {
-      const reports = Number(msg.reports) || 0;
-      if (reports >= 7) return;
-
-      const isMine = msg.clientId === myClientId;
+      if (msg.deleted || (Number(msg.reports) || 0) >= 7) return;
+      const isMine = msg.clientId === currentUid;
       const div = document.createElement("div");
       div.className = "msg-item" + (isMine ? " mine" : "");
-
-      const date = new Date(msg.time || Date.now());
-      const timeStr =
-        date.getHours().toString().padStart(2, "0") +
-        ":" +
-        date.getMinutes().toString().padStart(2, "0");
-
       div.innerHTML = `
         <div class="msg-top">
-          <span class="msg-author ${msg.isAnon ? "anon" : ""}">
-            ${msg.isAnon ? "🕵️ " : ""}${escapeHtml(msg.author || "Sərnişin")}
-          </span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span>${timeStr}</span>
-            <div class="msg-actions" style="position:relative;">
-              <button type="button" class="msg-menu-btn" onclick="toggleMsgMenu('${id}')" style="background:none;border:none;cursor:pointer;font-size:14px;color:#64748b;padding:0 2px;">⋮</button>
-              <div id="menu-${id}" class="msg-menu" hidden style="position:absolute;right:0;top:18px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.12);z-index:20;min-width:110px;overflow:hidden;">
-                ${
-                  isMine
-                    ? `<button type="button" onclick="editMessage('${id}')" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:#fff;cursor:pointer;font-size:12px;">✏️ Redaktə et</button>
-                       <button type="button" onclick="deleteMessage('${id}')" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:#fff;cursor:pointer;font-size:12px;color:#ef4444;">🗑️ Sil</button>`
-                    : `<button type="button" onclick="reportMessage('${id}')" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:#fff;cursor:pointer;font-size:12px;color:#ef4444;">⚠️ Şikayət et</button>`
-                }
-              </div>
-            </div>
-          </div>
+          <span class="msg-author">${escapeHtml(msg.author || "Sərnişin")}</span>
+          <span>${formatTime(msg.time)}</span>
         </div>
         <div class="msg-text">${escapeHtml(msg.text || "")}</div>
-        ${msg.editedAt ? `<div style="font-size:10px;color:#64748b;margin-top:3px;font-style:italic;">Redaktə edildi</div>` : ""}
+        ${msg.editedAt ? `<div style="font-size:10px;color:#667085;margin-top:2px;">Redaktə edildi</div>` : ""}
+        <div class="msg-actions">
+          <button type="button" class="msg-menu-btn" onclick="toggleMsgMenu('${id}')">⋮</button>
+          <div id="menu-${id}" class="msg-menu" hidden>
+            ${
+              isMine
+                ? `<button type="button" onclick="editMessage('${id}')">Redaktə et</button>
+                   <button type="button" class="danger" onclick="deleteMessage('${id}')">Sil</button>`
+                : `<button type="button" class="danger" onclick="reportMessage('${id}')">Şikayət et</button>`
+            }
+          </div>
+        </div>
       `;
       container.appendChild(div);
     });
@@ -176,273 +373,133 @@ function switchChannel(channelCode) {
   });
 }
 
-// 7. MESSAGE MENU
-function toggleMsgMenu(id) {
-  document.querySelectorAll(".msg-menu").forEach((menu) => {
-    if (menu.id !== `menu-${id}`) {
-      menu.hidden = true;
-    }
-  });
-  const menu = document.getElementById(`menu-${id}`);
-  if (menu) {
-    menu.hidden = !menu.hidden;
-  }
+function closeChat() {
+  if (chatRef) chatRef.off();
+  if (statusRef) statusRef.off();
+  document.getElementById("chatScreen").hidden = true;
+  document.getElementById("mainScreen").hidden = false;
 }
 
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".msg-actions")) {
-    document.querySelectorAll(".msg-menu").forEach((menu) => {
-      menu.hidden = true;
-    });
-  }
-});
-
-// 8. EDIT MESSAGE
-async function editMessage(msgId) {
-  if (!chatRef) return;
-  try {
-    const ref = chatRef.child(msgId);
-    const snapshot = await ref.once("value");
-    const msg = snapshot.val();
-
-    if (!msg || msg.clientId !== myClientId) {
-      alert("Bu mesajı redaktə etmək hüququn yoxdur.");
-      return;
-    }
-
-    const newText = prompt("Mesajını redaktə et:", msg.text);
-    if (newText === null) return;
-
-    const cleanText = newText.trim();
-    if (!cleanText) {
-      alert("Mesaj boş ola bilməz.");
-      return;
-    }
-    if (cleanText.length > 200) {
-      alert("Mesaj 200 simvoldan çox ola bilməz.");
-      return;
-    }
-    if (hasBadWords(cleanText)) {
-      alert("Zəhmət olmasa, etiket qaydalarına riayət edin.");
-      return;
-    }
-
-    await ref.update({
-      text: cleanText,
-      editedAt: Date.now()
-    });
-  } catch (error) {
-    console.error(error);
-    alert("Mesaj redaktə edilə bilmədi.");
-  }
-}
-
-// 9. DELETE MESSAGE
-async function deleteMessage(msgId) {
-  if (!chatRef) return;
-  try {
-    const ref = chatRef.child(msgId);
-    const snapshot = await ref.once("value");
-    const msg = snapshot.val();
-
-    if (!msg || msg.clientId !== myClientId) {
-      alert("Bu mesajı silmək hüququn yoxdur.");
-      return;
-    }
-
-    const confirmed = confirm("Bu mesajı silmək istədiyinə əminsən?");
-    if (!confirmed) return;
-
-    await ref.remove();
-  } catch (error) {
-    console.error(error);
-    alert("Mesaj silinə bilmədi.");
-  }
-}
-
-// 10. REPORT MESSAGE
-async function reportMessage(msgId) {
-  if (!chatRef) return;
-  const reportedKey = `reported_${activeChannel}_${msgId}`;
-  if (localStorage.getItem(reportedKey)) {
-    alert("Bu mesajı artıq şikayət etmisən.");
+// Yol vəziyyətinə səsvermə (Qonaq verə bilməz)
+async function voteStatus(key) {
+  if (!myProfile) { openAuthModal(); return; }
+  if (!activeChannel) return;
+  const rRef = db.ref(`channels/${activeChannel}/statusUserVotes/${currentUid}`);
+  const snap = await rRef.once("value");
+  if (snap.val() === key) {
+    alert("Bu vəziyyətə artıq səs vermisən.");
     return;
   }
-
-  try {
-    const ref = chatRef.child(msgId);
-    const snapshot = await ref.once("value");
-    const msg = snapshot.val();
-
-    if (!msg || msg.clientId === myClientId) return;
-
-    const result = await ref.child("reports").transaction(
-      (current) => (current || 0) + 1
-    );
-    if (result.committed) {
-      localStorage.setItem(reportedKey, "true");
-      alert("Şikayət qeydə alındı. Təşəkkür edirik!");
-    }
-  } catch (error) {
-    console.error(error);
-    alert("Şikayət göndərilmədi.");
-  }
+  await rRef.set(key);
+  await db.ref(`channels/${activeChannel}/statusVotes/${key}`).transaction((c) => (c || 0) + 1);
+  addScore(1);
 }
 
-// 11. BAD WORD FILTER
-const bannedWords = ["soyus1", "soyus2", "tehqir1", "pissoz"];
-function hasBadWords(text) {
-  const clean = text.toLowerCase();
-  return bannedWords.some((word) => clean.includes(word));
-}
-
-// 12. SEND MESSAGE
+// Mesaj göndərmək
 function sendMessage() {
+  if (!myProfile) { openAuthModal(); return; }
   if (!chatRef) return;
-  const msgInput = document.getElementById("messageInput");
-  const text = msgInput.value.trim();
+  const input = document.getElementById("messageInput");
+  const text = input.value.trim();
   if (!text) return;
 
-  if (text.length > 200) {
-    alert("Mesaj maksimum 200 simvol ola bilər.");
-    return;
-  }
-  if (hasBadWords(text)) {
-    alert("Zəhmət olmasa, etiket qaydalarına riayət edin.");
-    return;
-  }
-
-  pushChatMessage(text);
-  msgInput.value = "";
-}
-
-document.getElementById("messageInput").addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    sendMessage();
-  }
-});
-
-// 13. QUICK MESSAGES
-function sendQuickMessage(text) {
-  if (!chatRef) return;
-  pushChatMessage(text);
-}
-
-// 14. PUSH MESSAGE TO FIREBASE
-function pushChatMessage(text) {
-  const nickInput = document.getElementById("nicknameInput");
-  const isAnon = document.getElementById("anonCheck").checked;
-  let author = "Anonim Sərnişin";
-
-  if (!isAnon) {
-    author = nickInput.value.trim() || "Sərnişin";
-    localStorage.setItem("busUserNick", author);
-    addScore(1);
-  }
-
   chatRef.push({
-    clientId: myClientId,
-    author: author,
-    isAnon: isAnon,
-    text: text,
+    clientId: currentUid,
+    author: myProfile.nickname,
+    text,
     time: Date.now(),
     reports: 0
   });
+  addScore(1);
+  input.value = "";
 }
 
-// 15. SAVE NICKNAME
-document.getElementById("nicknameInput").addEventListener("change", (event) => {
-  const nick = event.target.value.trim();
-  localStorage.setItem("busUserNick", nick);
+document.getElementById("messageInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") sendMessage();
 });
 
-// 16. MONTHLY BUS AWARDS
-const now = new Date();
-const currentMonthKey = `${now.getFullYear()}_${now.getMonth() + 1}`;
-let activePollType = "rahat";
-const pollsRef = db.ref(`monthlyPolls/${currentMonthKey}`);
-let monthlyPollData = {};
-
-pollsRef.on("value", (snapshot) => {
-  monthlyPollData = snapshot.val() || {};
-  renderPoll();
-});
-
-// 17. SWITCH POLL CATEGORY
-function switchPollType(type, btnEl) {
-  activePollType = type;
-  document.querySelectorAll(".poll-tab").forEach((btn) => {
-    btn.classList.remove("active");
+// Mesaj menyusu, redaktə, soft delete, şikayət
+function toggleMsgMenu(id) {
+  document.querySelectorAll(".msg-menu").forEach((m) => {
+    if (m.id !== `menu-${id}`) m.hidden = true;
   });
-  btnEl.classList.add("active");
-  renderPoll();
+  const el = document.getElementById(`menu-${id}`);
+  if (el) el.hidden = !el.hidden;
 }
 
-// 18. VOTE FOR BUS
-function voteForBus(busCode) {
-  const voteKey = `voted_${currentMonthKey}_${activePollType}`;
-  if (localStorage.getItem(voteKey)) {
-    alert("Bu kateqoriyada bu ay artıq səs vermisən!");
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".msg-actions")) {
+    document.querySelectorAll(".msg-menu").forEach((m) => (m.hidden = true));
+  }
+});
+
+async function editMessage(id) {
+  const ref = chatRef.child(id);
+  const snap = await ref.once("value");
+  const msg = snap.val();
+  if (!msg || msg.clientId !== currentUid) return;
+  const next = prompt("Mesajı redaktə et:", msg.text);
+  if (next && next.trim()) {
+    await ref.update({ text: next.trim(), editedAt: Date.now() });
+  }
+}
+
+async function deleteMessage(id) {
+  const ref = chatRef.child(id);
+  const snap = await ref.once("value");
+  const msg = snap.val();
+  if (!msg || msg.clientId !== currentUid) return;
+  if (!confirm("Mesaj silinsin?")) return;
+  // Soft delete: hamının ekranından itir, bazada sənin üçün qalır
+  await ref.update({ deleted: true, deletedAt: Date.now() });
+}
+
+async function reportMessage(id) {
+  if (!myProfile) { openAuthModal(); return; }
+  const repRef = db.ref(`msgReports/${activeChannel}/${id}/${currentUid}`);
+  const snap = await repRef.once("value");
+  if (snap.exists()) {
+    alert("Bu mesajı artıq şikayət etmisən.");
+    return;
+  }
+  await repRef.set(true);
+  await chatRef.child(`${id}/reports`).transaction((c) => (c || 0) + 1);
+  alert("Şikayət qeydə alındı.");
+}
+
+// Reytinq cədvəli
+function renderLeaderboard() {
+  const list = document.getElementById("leaderboardList");
+  list.innerHTML = "";
+  const sorted = Object.values(allUsers)
+    .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
+    .slice(0, 10);
+
+  if (!sorted.length) {
+    list.innerHTML = `<p style="text-align:center;color:#667085;padding:24px;font-size:13px;">Hələ aktiv sərnişin yoxdur.</p>`;
     return;
   }
 
-  const voteRef = pollsRef.child(`${activePollType}/${busCode}`);
-  voteRef.transaction(
-    (current) => (current || 0) + 1,
-    (error, committed) => {
-      if (error) {
-        alert("Səsvermə zamanı xəta baş verdi.");
-        return;
-      }
-      if (committed) {
-        localStorage.setItem(voteKey, busCode);
-        addScore(5);
-        alert(`${busCode} avtobusuna səs verdin! (+5 xal)`);
-        renderPoll();
-      }
-    }
-  );
-}
-
-// 19. RENDER POLL
-function renderPoll() {
-  const listEl = document.getElementById("pollList");
-  if (!listEl) return;
-  listEl.innerHTML = "";
-
-  const categoryVotes = monthlyPollData[activePollType] || {};
-  const voteKey = `voted_${currentMonthKey}_${activePollType}`;
-  const myVotedBus = localStorage.getItem(voteKey);
-
-  const sorted = allChannelsCache
-    .map((code) => ({ code, votes: categoryVotes[code] || 0 }))
-    .sort((a, b) => b.votes - a.votes);
-
-  if (sorted.length === 0) {
-    listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:13px;">Hələ kanal yoxdur.</div>`;
-    return;
-  }
-
-  sorted.forEach((item, index) => {
-    const div = document.createElement("div");
-    div.className = "poll-item";
-    const isVotedHere = myVotedBus === item.code;
-
-    div.innerHTML = `
-      <div class="poll-info">
-        <span class="poll-rank">${index + 1}</span>
-        <span>${escapeHtml(item.code)}</span>
-        <span style="color:#64748b;font-weight:400;font-size:12px;">(${item.votes} səs)</span>
+  sorted.forEach((u, i) => {
+    const row = document.createElement("div");
+    row.className = "rank-item";
+    row.innerHTML = `
+      <div class="rank-left">
+        <span class="rank-num">${i + 1}</span>
+        <b>${escapeHtml(u.nickname || "Sərnişin")}</b>
       </div>
-      <button class="vote-btn" onclick="voteForBus('${escapeHtml(item.code)}')" ${myVotedBus ? "disabled" : ""}>
-        ${isVotedHere ? "✓ Səs verdin" : "Səs ver"}
-      </button>
+      <span class="rank-score">${Number(u.score) || 0} xal</span>
     `;
-    listEl.appendChild(div);
+    list.appendChild(row);
   });
 }
 
-// 20. HTML ESCAPE – SECURITY
+function formatTime(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -451,6 +508,3 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
-
-// 21. START APPLICATION
-switchChannel("141E");
