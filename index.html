@@ -31,10 +31,20 @@
 
     <!-- Üst Başlıq -->
     <header class="app-header">
-      <div class="brand-lockup">
-        <span class="brand-name">Busiz<span>go</span></span>
-        <span class="online-pill"><i class="dot"></i> <b id="onlineCount">1</b> onlayn</span>
+      <div class="brand-lockup"
+        onclick="goHome()"
+        role="button"
+        tabindex="0"
+   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHome();}">
+
+  <span class="brand-name">Busiz<span>go</span></span>
+
+  <span class="online-pill">
+    <i class="dot"></i>
+    <b id="onlineCount">1</b> onlayn
+  </span>
       </div>
+        
       <button class="header-auth-btn" id="headerAuthBtn" onclick="openAuthModal()">Daxil ol</button>
     </header>
 
