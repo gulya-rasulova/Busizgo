@@ -434,7 +434,7 @@ function renderGroupsList() {
     const type = info.type || "public";
     const msgs = info.chat ? Object.values(info.chat).filter((m) => !m.deleted) : [];
     const last = msgs.length ? msgs[msgs.length - 1] : null;
-    const preview = last ? `${last.author}: ${last.text}` : "Hələ mesaj yoxdur";
+    const preview = last ? `${last.author}: ${last.text}` : "Hələ mesaj paylaşılmayıb ";
     const time = last ? formatTime(last.time) : "";
     const memberCount = info.members ? Object.keys(info.members).length : (Number(info.memberCount) || 0);
 
@@ -591,7 +591,8 @@ function openChat(code) {
     const total = keys.reduce((s, k) => s + (Number(v[k]) || 0), 0);
     keys.forEach((k) => {
       const pct = total ? Math.round(((Number(v[k]) || 0) / total) * 100) : 0;
-      document.getElementById(`pct-${k}`).textContent = `${pct}%`;
+      const cnt = Number(v[k]) || 0;
+      document.getElementById(`pct-${k}`).textContent = `${pct}% (${cnt})`;
       document.getElementById(`bar-${k}`).style.width = `${pct}%`;
     });
   });
