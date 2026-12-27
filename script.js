@@ -324,12 +324,25 @@ function renderGroupsList() {
   const q = searchEl ? searchEl.value.trim().toLowerCase() : "";
   container.innerHTML = "";
 
+  const myFollowing = (myProfile && myProfile.following) ? myProfile.following : {};
+
   let entries = Object.entries(allChannels).filter(([code, info]) => {
     const type = info.type || "public";
     if (currentAdvancedFilter === "public" && type !== "public") return false;
     if (currentAdvancedFilter === "private" && type !== "private") return false;
+
     const name = (info.name || code).toLowerCase();
-    return code.toLowerCase().includes(q) || name.includes(q);
+    const matchesSearch = code.toLowerCase().includes(q) || name.includes(q);
+
+    // Axtarış boşdursa → yalnız izlədiyi (və ya öz yaratdığı) icmaları göstər
+    if (!q) {
+      if (!myProfile) return true; // Qonaqlar hələlik hamısını görsün
+      const isFollowed = Boolean(myFollowing[code]);
+      const isOwner = info.ownerId === currentUid;
+      return isFollowed || isOwner;
+    }
+
+    return matchesSearch;
   });
 
   // Seçilən filtrə görə sırala
@@ -352,7 +365,9 @@ function renderGroupsList() {
   });
 
   if (!entries.length) {
-    container.innerHTML = `<p style="text-align:center;color:#667085;padding:30px 16px;">İcma tapılmadı.</p>`;
+    container.innerHTML = !q && myProfile
+      ? `<p style="text-align:center;color:#667085;padding:30px 16px;font-size:14px;">Hələ heç bir icmanı izləmirsən.<br>Yuxarıdakı axtarışdan marşrut axtarıb <b>İzlə</b> düyməsinə bas!</p>`
+      : `<p style="text-align:center;color:#667085;padding:30px 16px;">İcma tapılmadı.</p>`;
     return;
   }
 
@@ -360,9 +375,10 @@ function renderGroupsList() {
     const type = info.type || "public";
     const msgs = info.chat ? Object.values(info.chat).filter((m) => !m.deleted) : [];
     const last = msgs.length ? msgs[msgs.length - 1] : null;
-    const preview = last ? `${last.author}: ${last.text}` : "Hələ mesaj paylaşılmayıb ";
+    const preview = last ? `${last.author}: ${last.text}` : "Hələ mesaj paylaşılmayıb";
     const time = last ? formatTime(last.time) : "";
     const memberCount = info.members ? Object.keys(info.members).length : (Number(info.memberCount) || 0);
+    const isFollowed = Boolean(myFollowing[code]);
 
     const row = document.createElement("div");
     row.className = "group-row";
@@ -376,12 +392,30 @@ function renderGroupsList() {
         </div>
         <div class="group-bottom">
           <span class="group-preview">${escapeHtml(preview)}</span>
-          ${type === "private" ? `<span class="tag-private">🔒 Özəl</span>` : ""}
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${type === "private" ? `<span class="tag-private">🔒 Özəl</span>` : ""}
+            <button type="button" class="follow-btn ${isFollowed ? "following" : ""}" onclick="toggleFollow(event, '${code}')">
+              ${isFollowed ? "İzlənir" : "İzlə"}
+            </button>
+          </div>
         </div>
       </div>
     `;
     container.appendChild(row);
   });
+}
+
+async function toggleFollow(e, code) {
+  e.stopPropagation(); // İcma çatına girməsin, yalnız follow etsin
+  if (!myProfile) { openAuthModal(); return; }
+
+  const ref = db.ref(`users/${currentUid}/following/${code}`);
+  const snap = await ref.once("value");
+  if (snap.exists()) {
+    await ref.remove();
+  } else {
+    await ref.set(true);
+  }
 }
 
 // Yeni icma yarat
