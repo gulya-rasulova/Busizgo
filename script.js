@@ -24,14 +24,11 @@ let activeChannel = null;
 let chatRef = null;
 let statusRef = null;
 
-// Firebase Anonymous Auth (baxmaq üçün açıq, yazmaq üçün qeydiyyat/nickname)
-// Firebase girişinin hazır olmasını gözlə
+// Firebase Anonymous Auth
 let resolveAuthReady;
-
 const authReady = new Promise((resolve) => {
   resolveAuthReady = resolve;
 });
-
 let authError = null;
 
 auth.onAuthStateChanged((user) => {
@@ -40,7 +37,6 @@ auth.onAuthStateChanged((user) => {
       authError = err;
       console.error("Auth error:", err);
     });
-
     return;
   }
 
@@ -48,35 +44,17 @@ auth.onAuthStateChanged((user) => {
 
   // Onlayn status
   const myOnlineRef = db.ref(`onlineUsers/${currentUid}`);
-
   myOnlineRef.set(true);
   myOnlineRef.onDisconnect().remove();
 
   // Profil məlumatları
   db.ref(`users/${currentUid}`).on("value", (snap) => {
     myProfile = snap.val();
-
     updateAuthUI();
     renderOwnerRequests();
   });
 
   resolveAuthReady(user);
-});
-auth.onAuthStateChanged(async (user) => {
-  if (!user) return;
-  currentUid = user.uid;
-
-  // Onlayn sayğac
-  const myOnlineRef = db.ref(`onlineUsers/${currentUid}`);
-  myOnlineRef.set(true);
-  myOnlineRef.onDisconnect().remove();
-
-  // Profili yüklə
-  db.ref(`users/${currentUid}`).on("value", (snap) => {
-    myProfile = snap.val();
-    updateAuthUI();
-    renderOwnerRequests();
-  });
 });
 
 db.ref("onlineUsers").on("value", (snap) => {
@@ -113,11 +91,26 @@ function enterApp() {
   document.getElementById("mainScreen").hidden = false;
 }
 
+function goHome() {
+  document.getElementById("chatScreen").hidden = true;
+  document.getElementById("mainScreen").hidden = false;
+  const homeNavBtn = document.querySelector(".bottom-nav .nav-btn");
+  if (homeNavBtn) switchTab("home", homeNavBtn);
+}
+
 function switchTab(name, btn) {
   document.querySelectorAll(".tab-view").forEach((v) => (v.hidden = true));
-  document.getElementById(`tab-${name}`).hidden = false;
+  const target = document.getElementById(`tab-${name}`);
+  if (target) target.hidden = false;
+
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-  btn.classList.add("active");
+  if (btn) {
+    btn.classList.add("active");
+  } else {
+    const idx = name === "home" ? 0 : name === "rank" ? 1 : 2;
+    const autoBtn = document.querySelectorAll(".bottom-nav .nav-btn")[idx];
+    if (autoBtn) autoBtn.classList.add("active");
+  }
 }
 
 function openModal(id) {
@@ -131,7 +124,8 @@ function closeModal(id) {
 // Başlıqdakı nickname düyməsi
 function handleHeaderAuthClick() {
   if (myProfile) {
-    goHome();
+    document.getElementById("chatScreen").hidden = true;
+    document.getElementById("mainScreen").hidden = false;
     switchTab("profile");
   } else {
     openAuthModal();
@@ -141,11 +135,11 @@ function handleHeaderAuthClick() {
 // Qeydiyyat pəncərəsi
 function openAuthModal() {
   if (myProfile) {
-    goHome();
+    document.getElementById("chatScreen").hidden = true;
+    document.getElementById("mainScreen").hidden = false;
     switchTab("profile");
     return;
   }
-
   openModal("authModal");
 }
 
@@ -173,15 +167,11 @@ async function registerUser() {
     return;
   }
 
-  const confirmBtn = document.querySelector(
-    '#authModal .btn-primary'
-  );
-
+  const confirmBtn = document.querySelector("#authModal .btn-primary");
   confirmBtn.disabled = true;
   confirmBtn.textContent = "Yaradılır...";
 
   try {
-    // Firebase istifadəçisinin hazır olmasını gözlə
     let user = auth.currentUser;
 
     if (!user) {
@@ -209,7 +199,6 @@ async function registerUser() {
 
     currentUid = user.uid;
 
-    // Mövcud profilin olub-olmadığını yoxla
     const userRef = db.ref(`users/${currentUid}`);
     const snap = await userRef.once("value");
 
@@ -221,36 +210,24 @@ async function registerUser() {
         score: 0,
         createdAt: Date.now()
       };
-
       await userRef.set(profile);
-
-      // Profil dərhal interfeysə ötürülsün
       myProfile = profile;
     }
 
-    // Qeydiyyat tamamlandı
     input.value = "";
-
     updateAuthUI();
-
     closeModal("authModal");
-
-    // Əsas səhifəyə keç
     goHome();
 
     alert(`Xoş gəldin, ${myProfile.nickname}! Hesabın uğurla yaradıldı.`);
-
   } catch (err) {
     console.error("Registration error:", err);
-
     alert("Qeydiyyat zamanı xəta baş verdi: " + err.message);
-
   } finally {
     confirmBtn.disabled = false;
     confirmBtn.textContent = "Təsdiqlə";
   }
 }
-
 
 function updateAuthUI() {
   const headerBtn = document.getElementById("headerAuthBtn");
@@ -449,7 +426,6 @@ function renderOwnerRequests() {
   box.hidden = count === 0;
 }
 
-
 async function decideRequest(code, reqUid, approve) {
   if (approve) {
     await db.ref(`channels/${code}/members/${reqUid}`).set(true);
@@ -546,12 +522,10 @@ async function voteStatus(key) {
     return;
   }
 
-  // Əvvəl başqa düyməyə səs veribsə, köhnəsini 1 azalt
   if (prev) {
     await db.ref(`channels/${activeChannel}/statusVotes/${prev}`)
       .transaction((c) => Math.max(0, (c || 0) - 1));
   } else {
-    // Xalı yalnız ilk səsvermədə ver
     addScore(1);
   }
 
@@ -559,7 +533,6 @@ async function voteStatus(key) {
   await db.ref(`channels/${activeChannel}/statusVotes/${key}`)
     .transaction((c) => (c || 0) + 1);
 }
-
 
 // Mesaj göndərmək
 function sendMessage() {
@@ -616,7 +589,6 @@ async function deleteMessage(id) {
   const msg = snap.val();
   if (!msg || msg.clientId !== currentUid) return;
   if (!confirm("Mesaj silinsin?")) return;
-  // Soft delete: hamının ekranından itir, bazada sənin üçün qalır
   await ref.update({ deleted: true, deletedAt: Date.now() });
 }
 
