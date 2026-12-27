@@ -101,22 +101,23 @@
       <button class="fab-btn" onclick="openCreateGroupModal()" title="Yeni icma aç">+</button>
     </div>
 
-    <!-- TAB 2: REYTİNQ (HƏFTƏNİN FƏAL SƏRNİŞİNLƏRİ) -->
-    <div class="panel-pad">
-  <div class="rank-header-row">
-    <h2 class="section-title" style="margin:0;">Reytinq</h2>
-    <button type="button" class="info-chip-btn" onclick="openModal('pointsInfoModal')">ℹ️ Xallar necə qazanılır?</button>
-  </div>
-  <p class="section-sub">Faydalı yol xəbərləri və aktiv iştiraka görə xal topla.</p>
+<!-- TAB 2: REYTİNQ (HƏFTƏNİN FƏAL SƏRNİŞİNLƏRİ) -->
+<div id="tab-rank" class="tab-view" hidden>
+  <div class="panel-pad">
+    <div class="rank-header-row">
+      <h2 class="section-title" style="margin:0;">Reytinq</h2>
+      <button type="button" class="info-chip-btn" onclick="openModal('pointsInfoModal')">ℹ️ Xallar necə qazanılır?</button>
+    </div>
+    <p class="section-sub">Faydalı yol xəbərləri və aktiv iştiraka görə xal topla.</p>
 
-  <div class="rank-tabs">
-    <button type="button" class="rank-tab-btn active" onclick="setRankMode('weekly', this)">Həftəlik</button>
-    <button type="button" class="rank-tab-btn" onclick="setRankMode('total', this)">Ümumi</button>
-  </div>
+    <div class="rank-tabs">
+      <button type="button" class="rank-tab-btn active" onclick="setRankMode('weekly', this)">Həftəlik</button>
+      <button type="button" class="rank-tab-btn" onclick="setRankMode('total', this)">Ümumi</button>
+    </div>
 
-  <div id="leaderboardList" class="rank-list"></div>
+    <div id="leaderboardList" class="rank-list"></div>
+  </div>
 </div>
-
     <!-- TAB 3: PROFİL -->
     <div id="tab-profile" class="tab-view" hidden>
       <div class="panel-pad">
