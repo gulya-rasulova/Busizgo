@@ -252,8 +252,8 @@ function updateAuthUI() {
     pScore.textContent = score;
     pBadge.textContent = score >= 100 ? "Veteran" : score >= 30 ? "Fəal" : "Sərnişin";
     scoreChip.textContent = `Xal: ${score}`;
-    pAction.innerHTML = "";
-  } else {
+    pAction.innerHTML = `<button class="btn-ghost" style="width:100%;" onclick="changeNickname()">Ləqəbi dəyiş</button>`;
+ } else {
     headerBtn.textContent = "Daxil ol";
     guestBar.hidden = false;
     memberBar.hidden = true;
@@ -650,3 +650,39 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+async function changeNickname() {
+  if (!currentUid || !myProfile) return;
+
+  const COOLDOWN_DAYS = 7;
+  const COOLDOWN_MS = COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
+  const lastChanged = Number(myProfile.lastNickChange) || 0;
+  const now = Date.now();
+
+  // 7 gün tamam olmayıbsa, neçə gün qaldığını göstər
+  if (lastChanged && now - lastChanged < COOLDOWN_MS) {
+    const leftDays = Math.ceil((COOLDOWN_MS - (now - lastChanged)) / (24 * 60 * 60 * 1000));
+    alert(`Ləqəbi 7 gündə 1 dəfə dəyişmək olar. Yenidən dəyişmək üçün ${leftDays} gün gözləməlisən.`);
+    return;
+  }
+
+  const next = prompt("Yeni ləqəbini yaz (2–20 simvol):", myProfile.nickname);
+  if (!next) return;
+
+  const nick = next.trim();
+  if (nick.length < 2 || nick.length > 20) {
+    alert("Ləqəb 2 ilə 20 simvol arasında olmalıdır.");
+    return;
+  }
+  if (nick === myProfile.nickname) return;
+
+  try {
+    await db.ref(`users/${currentUid}`).update({
+      nickname: nick,
+      lastNickChange: now
+    });
+    alert(`Ləqəbin uğurla "${nick}" olaraq dəyişdirildi!`);
+  } catch (err) {
+    alert("Xəta baş verdi: " + err.message);
+  }
+}
+
