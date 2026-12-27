@@ -56,6 +56,7 @@ auth.onAuthStateChanged((user) => {
     myProfile = snap.val();
     updateAuthUI();
     renderOwnerRequests();
+    renderGroupsList();
   });
 
   resolveAuthReady(user);
@@ -373,10 +374,16 @@ function renderGroupsList() {
 
   entries.forEach(([code, info]) => {
     const type = info.type || "public";
+    const isOwner = info.ownerId === currentUid;
+    const isMember = info.members && info.members[currentUid];
+    const canSeePreview = (type !== "private") || isOwner || isMember;
+
     const msgs = info.chat ? Object.values(info.chat).filter((m) => !m.deleted) : [];
     const last = msgs.length ? msgs[msgs.length - 1] : null;
-    const preview = last ? `${last.author}: ${last.text}` : "Hələ mesaj paylaşılmayıb";
-    const time = last ? formatTime(last.time) : "";
+    const preview = canSeePreview
+      ? (last ? `${last.author}: ${last.text}` : "Hələ mesaj paylaşılmayıb")
+      : "🔒 Özəl icma · Mesajlar gizlidir";
+    const time = (canSeePreview && last) ? formatTime(last.time) : "";
     const memberCount = info.members ? Object.keys(info.members).length : (Number(info.memberCount) || 0);
     const isFollowed = Boolean(myFollowing[code]);
 
