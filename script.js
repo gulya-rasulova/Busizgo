@@ -121,9 +121,34 @@ function switchTab(name, btn) {
   btn.classList.add("active");
 }
 
-function openModal(id) { document.getElementById(id).hidden = false; }
-function closeModal(id) { document.getElementById(id).hidden = true; }
-function openAuthModal() { openModal("authModal"); }
+function openModal(id) {
+  document.getElementById(id).hidden = false;
+}
+
+function closeModal(id) {
+  document.getElementById(id).hidden = true;
+}
+
+// Başlıqdakı nickname düyməsi
+function handleHeaderAuthClick() {
+  if (myProfile) {
+    goHome();
+    switchTab("profile");
+  } else {
+    openAuthModal();
+  }
+}
+
+// Qeydiyyat pəncərəsi
+function openAuthModal() {
+  if (myProfile) {
+    goHome();
+    switchTab("profile");
+    return;
+  }
+
+  openModal("authModal");
+}
 
 function openCreateGroupModal() {
   if (!myProfile) {
