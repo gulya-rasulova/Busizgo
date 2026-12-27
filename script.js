@@ -26,8 +26,43 @@ let chatRef = null;
 let statusRef = null;
 
 // Firebase Anonymous Auth (baxmaq üçün açıq, yazmaq üçün qeydiyyat/nickname)
-auth.signInAnonymously().catch((err) => console.error("Auth error:", err));
+// Firebase girişinin hazır olmasını gözlə
+let resolveAuthReady;
 
+const authReady = new Promise((resolve) => {
+  resolveAuthReady = resolve;
+});
+
+let authError = null;
+
+auth.onAuthStateChanged((user) => {
+  if (!user) {
+    auth.signInAnonymously().catch((err) => {
+      authError = err;
+      console.error("Auth error:", err);
+    });
+
+    return;
+  }
+
+  currentUid = user.uid;
+
+  // Onlayn status
+  const myOnlineRef = db.ref(`onlineUsers/${currentUid}`);
+
+  myOnlineRef.set(true);
+  myOnlineRef.onDisconnect().remove();
+
+  // Profil məlumatları
+  db.ref(`users/${currentUid}`).on("value", (snap) => {
+    myProfile = snap.val();
+
+    updateAuthUI();
+    renderOwnerRequests();
+  });
+
+  resolveAuthReady(user);
+});
 auth.onAuthStateChanged(async (user) => {
   if (!user) return;
   currentUid = user.uid;
@@ -100,32 +135,98 @@ function openCreateGroupModal() {
 
 // Qeydiyyat (Nickname seçimi)
 async function registerUser() {
-  const nick = document.getElementById("authNickInput").value.trim();
+  const input = document.getElementById("authNickInput");
+  const nick = input.value.trim();
+
   if (nick.length < 2) {
-    alert("Zəhmət olmasa ən azı 2 simvollu ləqəb seç.");
+    alert("Nickname ən azı 2 simvoldan ibarət olmalıdır.");
+    input.focus();
     return;
   }
 
+  if (nick.length > 20) {
+    alert("Nickname maksimum 20 simvol ola bilər.");
+    return;
+  }
+
+  const confirmBtn = document.querySelector(
+    '#authModal .btn-primary'
+  );
+
+  confirmBtn.disabled = true;
+  confirmBtn.textContent = "Yaradılır...";
+
   try {
-    if (!currentUid) {
-      const cred = await auth.signInAnonymously();
-      currentUid = cred.user.uid;
+    // Firebase istifadəçisinin hazır olmasını gözlə
+    let user = auth.currentUser;
+
+    if (!user) {
+      user = await Promise.race([
+        authReady,
+        new Promise((_, reject) => {
+          const check = setInterval(() => {
+            if (authError) {
+              clearInterval(check);
+              reject(authError);
+            }
+          }, 200);
+
+          setTimeout(() => {
+            clearInterval(check);
+            reject(new Error("Firebase bağlantısı vaxtında qurulmadı."));
+          }, 10000);
+        })
+      ]);
     }
 
-    await db.ref(`users/${currentUid}`).set({
-      nickname: nick,
-      score: 0,
-      createdAt: Date.now()
-    });
+    if (!user) {
+      throw new Error("İstifadəçi hesabı yaradılmadı.");
+    }
 
-    document.getElementById("authNickInput").value = "";
-    closeModal("authModal");
+    currentUid = user.uid;
+
+    // Mövcud profilin olub-olmadığını yoxla
+    const userRef = db.ref(`users/${currentUid}`);
+    const snap = await userRef.once("value");
+
+    if (snap.exists() && snap.val().nickname) {
+      myProfile = snap.val();
+    } else {
+      const profile = {
+        nickname: nick,
+        score: 0,
+        createdAt: Date.now()
+      };
+
+      await userRef.set(profile);
+
+      // Profil dərhal interfeysə ötürülsün
+      myProfile = profile;
+    }
+
+    // Qeydiyyat tamamlandı
+    input.value = "";
+
     updateAuthUI();
+
+    closeModal("authModal");
+
+    // Əsas səhifəyə keç
+    goHome();
+
+    alert(`Xoş gəldin, ${myProfile.nickname}! Hesabın uğurla yaradıldı.`);
+
   } catch (err) {
-    alert("Xəta baş verdi: " + err.message);
-    console.error(err);
+    console.error("Registration error:", err);
+
+    alert("Qeydiyyat zamanı xəta baş verdi: " + err.message);
+
+  } finally {
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = "Təsdiqlə";
   }
 }
+
 
 function updateAuthUI() {
   const headerBtn = document.getElementById("headerAuthBtn");
