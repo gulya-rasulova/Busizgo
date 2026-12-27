@@ -12,6 +12,7 @@
   
      <!-- 1. AÇILIŞ EKRANI (SPLASH) -->
   <section id="splashScreen" class="screen splash-screen">
+    <button class="splash-settings-btn" onclick="openSettingsModal()" aria-label="Ayarlar">⚙️</button>
     <div class="splash-content">
       <div class="logo-wrap">
         <img src="Logo.png" alt="Busizgo" class="splash-logo" onerror="this.style.display='none'; document.getElementById('svgFallback').style.display='flex';" />
@@ -118,6 +119,27 @@
             <span>Status</span>
           </div>
         </div>
+        <div class="profile-stats-row">
+  <div class="stat-card">
+    <b id="profileCommCount">0</b>
+    <span>İcma</span>
+  </div>
+  <div class="stat-card">
+    <b id="profileMsgCount">0</b>
+    <span>Mesaj</span>
+  </div>
+</div>
+
+<div class="profile-menu-list">
+  <button class="profile-menu-item" onclick="openSettingsModal()">
+    <span>⚙️ Ayarlar və Bildirişlər</span>
+    <span>›</span>
+  </button>
+  <button id="profileLogoutBtn" class="profile-menu-item danger" onclick="logoutUser()" hidden>
+    <span>🚪 Hesabdan çıxış</span>
+    <span>›</span>
+  </button>
+</div>
 
         <div id="profileActionBox" class="profile-actions"></div>
 
@@ -237,5 +259,57 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
   <script src="./script.js?v=4"></script>
+  <div id="settingsModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Ayarlar</h3>
+      <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+
+    <div class="settings-list">
+      <div class="settings-row">
+        <span>🌐 Dil</span>
+        <select id="settingLang" onchange="changeLanguage(this.value)">
+          <option value="az">Azərbaycan</option>
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+        </select>
+      </div>
+
+      <div class="settings-row">
+        <span>🌙 Tünd rejim</span>
+        <label class="switch">
+          <input type="checkbox" id="settingDark" onchange="toggleDarkMode(this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="settings-row">
+        <span>🔔 Bildirişlər</span>
+        <label class="switch">
+          <input type="checkbox" id="settingNotif" onchange="toggleNotifications(this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="settings-link" onclick="alert('Busizgo v1.0 — Bakı avtobusları üçün icma və yol vəziyyəti tətbiqi.')">
+        ℹ️ Tətbiq haqqında
+      </button>
+
+      <button class="settings-link" onclick="alert('Dəstək və təkliflər üçün: busizgo.support@gmail.com')">
+        💬 Dəstək və əlaqə
+      </button>
+
+      <!-- Yalnız qeydiyyatlı istifadəçilərdə görünəcək -->
+      <div id="registeredOnlySettings" hidden>
+        <hr class="settings-divider">
+        <button class="settings-link" onclick="changeNickname()">✏️ Ləqəbi dəyiş</button>
+        <button class="settings-link danger" onclick="logoutUser()">🚪 Hesabdan çıxış</button>
+        <button class="settings-link danger" onclick="deleteAccount()">🗑️ Hesabı sil</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
