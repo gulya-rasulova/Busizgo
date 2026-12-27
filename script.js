@@ -280,9 +280,10 @@ function updateAuthUI() {
 
 function addScore(points) {
   if (!currentUid || !myProfile) return;
+  const weekKey = getCurrentWeekKey();
   db.ref(`users/${currentUid}/score`).transaction((c) => Math.max(0, (c || 0) + points));
+  db.ref(`users/${currentUid}/weeklyScores/${weekKey}`).transaction((c) => Math.max(0, (c || 0) + points));
 }
-
 
 // İcmalar siyahısı (Axtarış + Filtr)
 let currentAdvancedFilter = "active";
@@ -661,27 +662,60 @@ async function reportMessage(id) {
 }
 
 // Reytinq cədvəli
+let rankMode = "weekly";
+
+function getCurrentWeekKey() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  const dayNum = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - dayNum + 3);
+  const firstThursday = new Date(d.getFullYear(), 0, 4);
+  const weekNum = 1 + Math.round(((d - firstThursday) / 86400000 - 3 + ((firstThursday.getDay() + 6) % 7)) / 7);
+  return `${d.getFullYear()}-W${String(weekNum).padStart(2, "0")}`;
+}
+
+function setRankMode(mode, btn) {
+  rankMode = mode;
+  document.querySelectorAll(".rank-tab-btn").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderLeaderboard();
+}
+
 function renderLeaderboard() {
   const list = document.getElementById("leaderboardList");
+  if (!list) return;
   list.innerHTML = "";
-  const sorted = Object.values(allUsers)
-    .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
-    .slice(0, 10);
+  const weekKey = getCurrentWeekKey();
+
+  const sorted = Object.entries(allUsers)
+    .map(([uid, u]) => ({
+      uid,
+      nickname: u.nickname || "Sərnişin",
+      score: rankMode === "weekly"
+        ? (Number(u.weeklyScores && u.weeklyScores[weekKey]) || 0)
+        : (Number(u.score) || 0)
+    }))
+    .filter((u) => u.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 20);
 
   if (!sorted.length) {
-    list.innerHTML = `<p style="text-align:center;color:#667085;padding:24px;font-size:13px;">Hələ aktiv sərnişin yoxdur.</p>`;
+    list.innerHTML = `<p style="text-align:center;color:#667085;padding:24px;font-size:13px;">${rankMode === "weekly" ? "Bu həftə hələ aktiv sərnişin yoxdur." : "Hələ aktiv sərnişin yoxdur."}</p>`;
     return;
   }
 
   sorted.forEach((u, i) => {
+    const isMe = u.uid === currentUid;
+    const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+    const topClass = i === 0 ? " top-1" : i === 1 ? " top-2" : i === 2 ? " top-3" : "";
     const row = document.createElement("div");
-    row.className = "rank-item";
+    row.className = `rank-item${topClass}${isMe ? " is-me" : ""}`;
     row.innerHTML = `
       <div class="rank-left">
-        <span class="rank-num">${i + 1}</span>
-        <b>${escapeHtml(u.nickname || "Sərnişin")}</b>
+        <span class="rank-num">${medal}</span>
+        <b>${escapeHtml(u.nickname)}${isMe ? " (Sən)" : ""}</b>
       </div>
-      <span class="rank-score">${Number(u.score) || 0} xal</span>
+      <span class="rank-score">${u.score} xal</span>
     `;
     list.appendChild(row);
   });
@@ -759,10 +793,105 @@ function toggleNotifications(isOn) {
   localStorage.setItem("busizgo_notif", isOn ? "1" : "0");
 }
 
+const translations = {
+  az: {
+    communities: "İcmalar",
+    ranking: "Reytinq",
+    profile: "Profil",
+    searchPlaceholder: "İcma axtar (məs: 125, Koroğlu)...",
+    settings: "Ayarlar",
+    lang: "🌐 Dil",
+    darkMode: "🌙 Tünd rejim",
+    notif: "🔔 Bildirişlər",
+    about: "ℹ️ Tətbiq haqqında",
+    support: "💬 Dəstək və əlaqə",
+    rankTitle: "Reytinq",
+    rankSub: "Faydalı yol xəbərləri və aktiv iştiraka görə xal topla.",
+    weekly: "Həftəlik",
+    total: "Ümumi"
+  },
+  en: {
+    communities: "Communities",
+    ranking: "Ranking",
+    profile: "Profile",
+    searchPlaceholder: "Search community (e.g. 125, Koroglu)...",
+    settings: "Settings",
+    lang: "🌐 Language",
+    darkMode: "🌙 Dark mode",
+    notif: "🔔 Notifications",
+    about: "ℹ️ About app",
+    support: "💬 Support & contact",
+    rankTitle: "Ranking",
+    rankSub: "Earn points for useful traffic updates and active participation.",
+    weekly: "Weekly",
+    total: "All time"
+  },
+  ru: {
+    communities: "Сообщества",
+    ranking: "Рейтинг",
+    profile: "Профиль",
+    searchPlaceholder: "Поиск сообщества (напр. 125, Кёроглу)...",
+    settings: "Настройки",
+    lang: "🌐 Язык",
+    darkMode: "🌙 Тёмный режим",
+    notif: "🔔 Уведомления",
+    about: "ℹ️ О приложении",
+    support: "💬 Поддержка и контакты",
+    rankTitle: "Рейтинг",
+    rankSub: "Зарабатывайте баллы за полезные новости о дороге и активность.",
+    weekly: "Недельный",
+    total: "Общий"
+  }
+};
+
+function applyLanguage(lang) {
+  const t = translations[lang] || translations.az;
+
+  const navSpans = document.querySelectorAll(".bottom-nav .nav-btn span:last-child");
+  if (navSpans.length >= 3) {
+    navSpans[0].textContent = t.communities;
+    navSpans[1].textContent = t.ranking;
+    navSpans[2].textContent = t.profile;
+  }
+
+  const searchEl = document.getElementById("groupSearchInput") || document.getElementById("groupSearch");
+  if (searchEl) searchEl.placeholder = t.searchPlaceholder;
+
+  const rankTitle = document.querySelector("#tab-rank .section-title");
+  const rankSub = document.querySelector("#tab-rank .section-sub");
+  if (rankTitle) rankTitle.textContent = t.rankTitle;
+  if (rankSub) rankSub.textContent = t.rankSub;
+
+  const rankTabs = document.querySelectorAll(".rank-tab-btn");
+  if (rankTabs.length >= 2) {
+    rankTabs[0].textContent = t.weekly;
+    rankTabs[1].textContent = t.total;
+  }
+
+  const settingsTitle = document.querySelector("#settingsModal h3");
+  if (settingsTitle) settingsTitle.textContent = t.settings;
+
+  const settingRows = document.querySelectorAll("#settingsModal .settings-row span:first-child");
+  if (settingRows.length >= 3) {
+    settingRows[0].textContent = t.lang;
+    settingRows[1].textContent = t.darkMode;
+    settingRows[2].textContent = t.notif;
+  }
+
+  const settingLinks = document.querySelectorAll("#settingsModal > .modal-card > .settings-list > .settings-link");
+  if (settingLinks.length >= 2) {
+    settingLinks[0].textContent = t.about;
+    settingLinks[1].textContent = t.support;
+  }
+}
+
 function changeLanguage(lang) {
   localStorage.setItem("busizgo_lang", lang);
-  alert(`Dil seçimi yadda saxlanıldı: ${lang.toUpperCase()} (tərcümə paketi növbəti yeniləmədə aktivləşəcək).`);
+  applyLanguage(lang);
 }
+
+applyLanguage(localStorage.getItem("busizgo_lang") || "az");
+
 
 function logoutUser() {
   if (!confirm("Hesabdan çıxmaq istədiyinə əminsən?")) return;
@@ -800,24 +929,3 @@ if (localStorage.getItem("busizgo_dark") === "1") {
   document.body.classList.add("dark-mode");
 }
 
-function toggleFilterMenu() {
-  const menu = document.getElementById("filterDropdown");
-  if (menu) menu.hidden = !menu.hidden;
-}
-
-function applyGroupFilter(type, btn) {
-  currentAdvancedFilter = type;
-  document.querySelectorAll("#filterDropdown button").forEach((b) => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  document.getElementById("filterDropdown").hidden = true;
-  if (typeof renderGroups === "function") renderGroups();
-}
-
-// Kənara klikləyəndə filter menyusunu bağla
-document.addEventListener("click", (e) => {
-  const wrap = document.querySelector(".search-filter-wrap");
-  const menu = document.getElementById("filterDropdown");
-  if (wrap && menu && !wrap.contains(e.target)) {
-    menu.hidden = true;
-  }
-});
