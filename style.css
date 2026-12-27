@@ -1209,3 +1209,18 @@ body.dark-mode .auth-mode-tabs button.active { background: #334155; color: #fff;
   background: #22c55e !important;
   box-shadow: 0 0 8px #22c55e;
 }
+.follow-btn {
+  border: 1px solid #ea580c;
+  background: transparent;
+  color: #ea580c;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.follow-btn.following {
+  background: #ea580c;
+  color: #ffffff;
+}
