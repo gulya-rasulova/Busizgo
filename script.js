@@ -479,7 +479,7 @@ function openChat(code) {
       div.className = "msg-item" + (isMine ? " mine" : "");
       div.innerHTML = `
         <div class="msg-top">
-          <span class="msg-author">${escapeHtml(msg.author || "Sərnişin")}</span>
+          <span class="msg-author">${escapeHtml((allUsers[msg.clientId] && allUsers[msg.clientId].nickname) || msg.author || "Sərnişin")}</span>
           <span>${formatTime(msg.time)}</span>
         </div>
         <div class="msg-text">${escapeHtml(msg.text || "")}</div>
