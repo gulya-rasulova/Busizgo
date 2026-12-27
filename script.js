@@ -253,6 +253,12 @@ function updateAuthUI() {
     pBadge.textContent = score >= 100 ? "Veteran" : score >= 30 ? "Fəal" : "Sərnişin";
     scoreChip.textContent = `Xal: ${score}`;
     pAction.innerHTML = `<button class="btn-ghost" style="width:100%;" onclick="changeNickname()">Ləqəbi dəyiş</button>`;
+    const logoutBtn = document.getElementById("profileLogoutBtn");
+    const regSettings = document.getElementById("registeredOnlySettings");
+    if (logoutBtn) logoutBtn.hidden = false;
+    if (regSettings) regSettings.hidden = false;
+    updateProfileStats();
+
  } else {
     headerBtn.textContent = "Daxil ol";
     guestBar.hidden = false;
@@ -264,6 +270,11 @@ function updateAuthUI() {
     pBadge.textContent = "Qonaq";
     scoreChip.textContent = "Qonaq";
     pAction.innerHTML = `<button class="btn-primary" style="width:100%;" onclick="openAuthModal()">Hesab yarat və qoşul</button>`;
+    const logoutBtn = document.getElementById("profileLogoutBtn");
+    const regSettings = document.getElementById("registeredOnlySettings");
+    if (logoutBtn) logoutBtn.hidden = true;
+    if (regSettings) regSettings.hidden = true;
+
   }
 }
 
@@ -684,5 +695,68 @@ async function changeNickname() {
   } catch (err) {
     alert("Xəta baş verdi: " + err.message);
   }
+}
+function openSettingsModal() {
+  const modal = document.getElementById("settingsModal");
+  if (!modal) return;
+  const regSettings = document.getElementById("registeredOnlySettings");
+  if (regSettings) regSettings.hidden = !myProfile;
+
+  // Əvvəlki seçilmiş ayarları yüklə
+  document.getElementById("settingDark").checked = localStorage.getItem("busizgo_dark") === "1";
+  document.getElementById("settingNotif").checked = localStorage.getItem("busizgo_notif") !== "0";
+  document.getElementById("settingLang").value = localStorage.getItem("busizgo_lang") || "az";
+
+  modal.hidden = false;
+}
+
+function toggleDarkMode(isDark) {
+  document.body.classList.toggle("dark-mode", isDark);
+  localStorage.setItem("busizgo_dark", isDark ? "1" : "0");
+}
+
+function toggleNotifications(isOn) {
+  localStorage.setItem("busizgo_notif", isOn ? "1" : "0");
+}
+
+function changeLanguage(lang) {
+  localStorage.setItem("busizgo_lang", lang);
+  alert(`Dil seçimi yadda saxlanıldı: ${lang.toUpperCase()} (tərcümə paketi növbəti yeniləmədə aktivləşəcək).`);
+}
+
+function logoutUser() {
+  if (!confirm("Hesabdan çıxmaq istədiyinə əminsən?")) return;
+  myProfile = null;
+  updateAuthUI();
+  closeModal("settingsModal");
+  goHome();
+}
+
+async function deleteAccount() {
+  if (!currentUid || !myProfile) return;
+  if (!confirm("Hesabını və bütün xallarını silmək istədiyinə əminsən? Bu əməliyyat geri qaytarılmır!")) return;
+  try {
+    await db.ref(`users/${currentUid}`).remove();
+    myProfile = null;
+    updateAuthUI();
+    closeModal("settingsModal");
+    goHome();
+    alert("Hesabın silindi.");
+  } catch (err) {
+    alert("Xəta baş verdi: " + err.message);
+  }
+}
+
+function updateProfileStats() {
+  const commEl = document.getElementById("profileCommCount");
+  const msgEl = document.getElementById("profileMsgCount");
+  if (!commEl || !msgEl) return;
+  commEl.textContent = (myProfile && myProfile.joinedCount) ? myProfile.joinedCount : 0;
+  msgEl.textContent = (myProfile && myProfile.msgCount) ? myProfile.msgCount : 0;
+}
+
+// Səhifə açılanda tünd rejimi tətbiq et
+if (localStorage.getItem("busizgo_dark") === "1") {
+  document.body.classList.add("dark-mode");
 }
 
