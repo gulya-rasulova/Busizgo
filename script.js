@@ -799,7 +799,6 @@ function updateProfileStats() {
 if (localStorage.getItem("busizgo_dark") === "1") {
   document.body.classList.add("dark-mode");
 }
-let currentAdvancedFilter = "active";
 
 function toggleFilterMenu() {
   const menu = document.getElementById("filterDropdown");
