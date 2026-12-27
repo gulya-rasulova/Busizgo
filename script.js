@@ -161,6 +161,9 @@ function setAuthMode(mode) {
     mode === "register" ? "Busizgo hesabı yarat" : "Hesaba daxil ol";
   document.getElementById("authSubmitBtn").textContent =
     mode === "register" ? "Təsdiqlə" : "Daxil ol";
+
+  const fBtn = document.getElementById("forgotPassBtn");
+  if (fBtn) fBtn.hidden = (mode !== "login");
 }
 
 async function submitAuthForm() {
@@ -212,6 +215,20 @@ async function submitAuthForm() {
   } finally {
     btn.disabled = false;
     btn.textContent = authMode === "register" ? "Təsdiqlə" : "Daxil ol";
+  }
+}
+
+async function resetPassword() {
+  const email = document.getElementById("authEmailInput").value.trim();
+  if (!email) {
+    alert("Şifrəni sıfırlamaq üçün əvvəlcə e-poçt ünvanını yuxarıdakı xanaya yaz.");
+    return;
+  }
+  try {
+    await auth.sendPasswordResetEmail(email);
+    alert("Şifrə yeniləmə linki e-poçt ünvanına göndərildi! Zəhmət olmasa Inbox və ya Spam qovluğunu yoxla.");
+  } catch (err) {
+    alert("Xəta: " + err.message);
   }
 }
 
