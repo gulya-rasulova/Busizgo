@@ -100,22 +100,31 @@ function openCreateGroupModal() {
 
 // Qeydiyyat (Nickname seçimi)
 async function registerUser() {
-  if (!currentUid) return;
   const nick = document.getElementById("authNickInput").value.trim();
   if (nick.length < 2) {
     alert("Zəhmət olmasa ən azı 2 simvollu ləqəb seç.");
     return;
   }
 
-  await db.ref(`users/${currentUid}`).set({
-    nickname: nick,
-    score: 0,
-    createdAt: Date.now()
-  });
+  try {
+    if (!currentUid) {
+      const cred = await auth.signInAnonymously();
+      currentUid = cred.user.uid;
+    }
 
-  document.getElementById("authNickInput").value = "";
-  closeModal("authModal");
-  updateAuthUI();
+    await db.ref(`users/${currentUid}`).set({
+      nickname: nick,
+      score: 0,
+      createdAt: Date.now()
+    });
+
+    document.getElementById("authNickInput").value = "";
+    closeModal("authModal");
+    updateAuthUI();
+  } catch (err) {
+    alert("Xəta baş verdi: " + err.message);
+    console.error(err);
+  }
 }
 
 function updateAuthUI() {
