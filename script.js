@@ -284,19 +284,37 @@ function renderOwnerRequests() {
       count++;
       const row = document.createElement("div");
       row.className = "req-row";
-      row.innerHTML = `
-        <span><b>${escapeHtml(req.nickname)}</b> → ${escapeHtml(info.name)}</span>
-        <div class="req-btns">
-          <button class="btn-accept" onclick="decideRequest('${code}','${reqUid}',true)">Qəbul et</button>
-          <button class="btn-reject" onclick="decideRequest('${code}','${reqUid}',false)">Rədd et</button>
-        </div>
-      `;
+
+      const label = document.createElement("span");
+      const nameB = document.createElement("b");
+      nameB.textContent = req.nickname || "Sərnişin";
+      label.appendChild(nameB);
+      label.appendChild(document.createTextNode(` → ${info.name || code}`));
+
+      const btns = document.createElement("div");
+      btns.className = "req-btns";
+
+      const acceptBtn = document.createElement("button");
+      acceptBtn.className = "btn-accept";
+      acceptBtn.textContent = "Qəbul et";
+      acceptBtn.addEventListener("click", () => decideRequest(code, reqUid, true));
+
+      const rejectBtn = document.createElement("button");
+      rejectBtn.className = "btn-reject";
+      rejectBtn.textContent = "Rədd et";
+      rejectBtn.addEventListener("click", () => decideRequest(code, reqUid, false));
+
+      btns.appendChild(acceptBtn);
+      btns.appendChild(rejectBtn);
+      row.appendChild(label);
+      row.appendChild(btns);
       list.appendChild(row);
     });
   });
 
   box.hidden = count === 0;
 }
+
 
 async function decideRequest(code, reqUid, approve) {
   if (approve) {
@@ -384,16 +402,30 @@ function closeChat() {
 async function voteStatus(key) {
   if (!myProfile) { openAuthModal(); return; }
   if (!activeChannel) return;
+
   const rRef = db.ref(`channels/${activeChannel}/statusUserVotes/${currentUid}`);
   const snap = await rRef.once("value");
-  if (snap.val() === key) {
+  const prev = snap.val();
+
+  if (prev === key) {
     alert("Bu vəziyyətə artıq səs vermisən.");
     return;
   }
+
+  // Əvvəl başqa düyməyə səs veribsə, köhnəsini 1 azalt
+  if (prev) {
+    await db.ref(`channels/${activeChannel}/statusVotes/${prev}`)
+      .transaction((c) => Math.max(0, (c || 0) - 1));
+  } else {
+    // Xalı yalnız ilk səsvermədə ver
+    addScore(1);
+  }
+
   await rRef.set(key);
-  await db.ref(`channels/${activeChannel}/statusVotes/${key}`).transaction((c) => (c || 0) + 1);
-  addScore(1);
+  await db.ref(`channels/${activeChannel}/statusVotes/${key}`)
+    .transaction((c) => (c || 0) + 1);
 }
+
 
 // Mesaj göndərmək
 function sendMessage() {
