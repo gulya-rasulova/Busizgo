@@ -394,13 +394,21 @@ function renderGroupsList() {
           <span class="group-preview">${escapeHtml(preview)}</span>
           <div style="display:flex;align-items:center;gap:6px;">
             ${type === "private" ? `<span class="tag-private">🔒 Özəl</span>` : ""}
-            <button type="button" class="follow-btn ${isFollowed ? "following" : ""}" onclick="toggleFollow(event, '${code}')">
+            <button type="button" class="follow-btn ${isFollowed ? "following" : ""}">
               ${isFollowed ? "İzlənir" : "İzlə"}
             </button>
           </div>
         </div>
       </div>
     `;
+        const fBtn = row.querySelector(".follow-btn");
+    if (fBtn) {
+      fBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFollow(e, code);
+      });
+    }
+
     container.appendChild(row);
   });
 }
