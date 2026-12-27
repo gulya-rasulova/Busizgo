@@ -10,6 +10,8 @@
 
   <!-- 1. AÇILIŞ EKRANI (SPLASH) -->
   <section id="splashScreen" class="screen splash-screen">
+     <!-- 1. AÇILIŞ EKRANI (SPLASH) -->
+  <section id="splashScreen" class="screen splash-screen">
     <div class="splash-content">
       <div class="logo-wrap">
         <img src="Logo.png" alt="Busizgo" class="splash-logo" onerror="this.style.display='none'; document.getElementById('svgFallback').style.display='flex';" />
@@ -17,14 +19,31 @@
           <span>B</span>
         </div>
       </div>
-      <p class="splash-sub">Hər marşrutun bir hekayəsi, hər sərnişinin bir sözü var.</p>
-      <button class="btn-primary splash-btn" type="button" onclick="enterApp()">
-  Yolçuluğa başla
-</button>
 
-      <p class="splash-foot">Qonaq kimi bax · İştirak üçün hesab yarat</p>
+      <p class="splash-sub">Hər marşrutun bir hekayəsi,<br>hər sərnişinin bir sözü var.</p>
+
+      <div class="splash-actions">
+        <!-- 1. Əsas Narıncı Düymə -->
+        <button class="btn-primary splash-btn-main" type="button" onclick="enterApp()">
+          <span>Yolçuluğa başla</span>
+          <span class="btn-arrow">›</span>
+        </button>
+
+        <!-- 2. Qonaq kimi davam et (Çərçivəli düymə) -->
+        <button class="splash-btn-outline" type="button" onclick="enterApp()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Qonaq kimi davam et</span>
+        </button>
+
+        <!-- 3. İştirak üçün hesab yarat (Altı xətli link-düymə) -->
+        <button class="splash-btn-link" type="button" onclick="enterApp(); openAuthModal();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <span>İştirak üçün hesab yarat</span>
+        </button>
+      </div>
     </div>
   </section>
+
 
   <!-- 2. ƏSAS TƏTBİQ (ALT MENYULU) -->
   <section id="mainScreen" class="screen app-shell" hidden>
