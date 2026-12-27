@@ -462,7 +462,9 @@ async function createGroup() {
       createdAt: Date.now(),
       members: { [currentUid]: true }
     });
-    addScore(10);
+    addScore(3);
+    db.ref(`users/${currentUid}/joinedCount`).transaction((c) => (c || 0) + 1);
+
   }
 
   document.getElementById("newCodeInput").value = "";
@@ -546,6 +548,8 @@ function renderOwnerRequests() {
 async function decideRequest(code, reqUid, approve) {
   if (approve) {
     await db.ref(`channels/${code}/members/${reqUid}`).set(true);
+    db.ref(`users/${reqUid}/joinedCount`).transaction((c) => (c || 0) + 1);
+
   }
   await db.ref(`channels/${code}/joinRequests/${reqUid}`).remove();
 }
@@ -667,6 +671,8 @@ function sendMessage() {
     reports: 0
   });
   addScore(1);
+  db.ref(`users/${currentUid}/msgCount`).transaction((c) => (c || 0) + 1);
+
   input.value = "";
 }
 
@@ -917,7 +923,7 @@ const translations = {
     codePh: "Marşrut kodu (məs: 141E, 171)",
     namePh: "İcma adı (məs: 141E sərnişinləri)",
     cancel: "Ləğv et",
-    createBtn: "Yarat (+10 xal)",
+    createBtn: "Yarat (+3 xal)",
     pointsTitle: "Xallar necə qazanılır?",
     understood: "Başa düşdüm"
   },
@@ -979,7 +985,7 @@ const translations = {
     codePh: "Route code (e.g. 141E, 171)",
     namePh: "Community name (e.g. 141E riders)",
     cancel: "Cancel",
-    createBtn: "Create (+10 pts)",
+    createBtn: "Create (+3 pts)",
     pointsTitle: "How are points earned?",
     understood: "Got it"
   },
@@ -1041,7 +1047,7 @@ const translations = {
     codePh: "Код маршрута (напр. 141E, 171)",
     namePh: "Название (напр. Пассажиры 141E)",
     cancel: "Отмена",
-    createBtn: "Создать (+10 б.)",
+    createBtn: "Создать (+3 б.)",
     pointsTitle: "Как начисляются баллы?",
     understood: "Понятно"
   }
