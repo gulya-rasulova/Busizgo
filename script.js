@@ -43,9 +43,13 @@ auth.onAuthStateChanged((user) => {
   currentUid = user.uid;
 
   // Onlayn status
-  const myOnlineRef = db.ref(`onlineUsers/${currentUid}`);
-  myOnlineRef.set(true);
-  myOnlineRef.onDisconnect().remove();
+    const myOnlineRef = db.ref(`onlineUsers/${currentUid}`);
+  db.ref(".info/connected").on("value", (snap) => {
+    if (snap.val() === true) {
+      myOnlineRef.onDisconnect().remove();
+      myOnlineRef.set(true);
+    }
+  });
 
   // Profil məlumatları
   db.ref(`users/${currentUid}`).on("value", (snap) => {
@@ -229,84 +233,6 @@ async function resetPassword() {
     alert("Şifrə yeniləmə linki e-poçt ünvanına göndərildi! Zəhmət olmasa Inbox və ya Spam qovluğunu yoxla.");
   } catch (err) {
     alert("Xəta: " + err.message);
-  }
-}
-
-// Qeydiyyat (Nickname seçimi)
-async function registerUser() {
-  const input = document.getElementById("authNickInput");
-  const nick = input.value.trim();
-
-  if (nick.length < 2) {
-    alert("Nickname ən azı 2 simvoldan ibarət olmalıdır.");
-    input.focus();
-    return;
-  }
-
-  if (nick.length > 20) {
-    alert("Nickname maksimum 20 simvol ola bilər.");
-    return;
-  }
-
-  const confirmBtn = document.querySelector("#authModal .btn-primary");
-  confirmBtn.disabled = true;
-  confirmBtn.textContent = "Yaradılır...";
-
-  try {
-    let user = auth.currentUser;
-
-    if (!user) {
-      user = await Promise.race([
-        authReady,
-        new Promise((_, reject) => {
-          const check = setInterval(() => {
-            if (authError) {
-              clearInterval(check);
-              reject(authError);
-            }
-          }, 200);
-
-          setTimeout(() => {
-            clearInterval(check);
-            reject(new Error("Firebase bağlantısı vaxtında qurulmadı."));
-          }, 10000);
-        })
-      ]);
-    }
-
-    if (!user) {
-      throw new Error("İstifadəçi hesabı yaradılmadı.");
-    }
-
-    currentUid = user.uid;
-
-    const userRef = db.ref(`users/${currentUid}`);
-    const snap = await userRef.once("value");
-
-    if (snap.exists() && snap.val().nickname) {
-      myProfile = snap.val();
-    } else {
-      const profile = {
-        nickname: nick,
-        score: 0,
-        createdAt: Date.now()
-      };
-      await userRef.set(profile);
-      myProfile = profile;
-    }
-
-    input.value = "";
-    updateAuthUI();
-    closeModal("authModal");
-    goHome();
-
-    alert(`Xoş gəldin, ${myProfile.nickname}! Hesabın uğurla yaradıldı.`);
-  } catch (err) {
-    console.error("Registration error:", err);
-    alert("Qeydiyyat zamanı xəta baş verdi: " + err.message);
-  } finally {
-    confirmBtn.disabled = false;
-    confirmBtn.textContent = "Təsdiqlə";
   }
 }
 
@@ -1232,6 +1158,10 @@ applyLanguage(localStorage.getItem("busizgo_lang") || "az");
 async function logoutUser() {
   if (!confirm("Hesabdan çıxmaq istədiyinə əminsən?")) return;
   try {
+      if (currentUid) {
+    try { await db.ref(`onlineUsers/${currentUid}`).remove(); } catch (e) {}
+  }
+
     await auth.signOut();
   } catch (e) {}
   myProfile = null;
