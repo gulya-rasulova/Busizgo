@@ -1020,3 +1020,79 @@ body.dark-mode .stat-card span { color: #94a3b8; }
 }
 input:checked + .slider { background: #f97316; }
 input:checked + .slider:before { transform: translateX(18px); }
+/* Axtarış + Filter ikonu */
+.search-filter-wrap {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.search-filter-wrap input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  outline: none;
+}
+.filter-icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.filter-dropdown {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 210px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  padding: 6px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.filter-dropdown button {
+  text-align: left;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #0f172a;
+  cursor: pointer;
+}
+.filter-dropdown button:hover,
+.filter-dropdown button.active {
+  background: #fff7ed;
+  color: #ea580c;
+  font-weight: 600;
+}
+.group-member-count {
+  font-size: 12px;
+  color: #64748b;
+  margin-left: 6px;
+  font-weight: 500;
+}
+body.dark-mode .filter-icon-btn,
+body.dark-mode .filter-dropdown,
+body.dark-mode .search-filter-wrap input {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+body.dark-mode .filter-dropdown button { color: #f8fafc; }
+body.dark-mode .filter-dropdown button:hover,
+body.dark-mode .filter-dropdown button.active { background: #334155; color: #fb923c; }
