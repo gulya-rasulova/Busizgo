@@ -844,9 +844,226 @@ const translations = {
   }
 };
 
+const translations = {
+  az: {
+    splashSub: "Hər marşrutun bir hekayəsi,\nhər sərnişinin bir sözü var.",
+    startBtn: "Yolçuluğa başla",
+    guestBtn: "Qonaq kimi davam et",
+    createAccBtn: "İştirak üçün hesab yarat",
+    online: "onlayn",
+    login: "Daxil ol",
+    searchPlaceholder: "İcma axtar (məs: 125, Koroğlu)...",
+    fActive: "🔥 Ən aktiv icmalar",
+    fMembers: "👥 Ən çox üzvü olanlar",
+    fNewest: "🆕 Yeni yaradılanlar",
+    fPublic: "🌐 İctimai icmalar",
+    fPrivate: "🔒 Özəl icmalar",
+    communities: "İcmalar",
+    ranking: "Reytinq",
+    profile: "Profil",
+    rankTitle: "Reytinq",
+    rankSub: "Faydalı yol xəbərləri və aktiv iştiraka görə xal topla.",
+    infoBtn: "ℹ️ Xallar necə qazanılır?",
+    weekly: "Həftəlik",
+    total: "Ümumi",
+    guestNick: "Qonaq sərnişin",
+    guestStatus: "Yalnız baxmaq rejimi",
+    memberStatus: "Qeydiyyatlı sərnişin",
+    totalScore: "Toplam xal",
+    statusLabel: "Status",
+    commLabel: "İcma",
+    msgLabel: "Mesaj",
+    menuSettings: "⚙️ Ayarlar və Bildirişlər",
+    menuLogout: "🚪 Hesabdan çıxış",
+    reqTitle: "Gözləyən qoşulma sorğuları",
+    roadStatus: "Yol vəziyyəti",
+    roadSub: "Mesajlardan ayrı səsvermə",
+    stTixac: "🔴 Tıxac",
+    stAciq: "🟢 Açıqdır",
+    stGeldi: "🚌 Gəldi",
+    stDolu: "⚠️ Doludur",
+    guestBarText: "Mesaj yazmaq və səs vermək üçün hesab yarat.",
+    registerBtn: "Qeydiyyat",
+    msgPlaceholder: "Yol xəbəri və ya mesaj yaz...",
+    sendBtn: "Göndər",
+    settings: "Ayarlar",
+    lang: "🌐 Dil",
+    darkMode: "🌙 Tünd rejim",
+    notif: "🔔 Bildirişlər",
+    about: "ℹ️ Tətbiq haqqında",
+    support: "💬 Dəstək və əlaqə",
+    changeNick: "✏️ Ləqəbi dəyiş",
+    logout: "🚪 Hesabdan çıxış",
+    deleteAcc: "🗑️ Hesabı sil",
+    authTitle: "Busizgo hesabı yarat",
+    authDesc: "Cəmi 1 addım: öz ləqəbini (nickname) seç, mesaj yaz, səs ver və reytinqə düş.",
+    later: "Sonra",
+    confirm: "Təsdiqlə",
+    createGrpTitle: "Yeni icma yarat",
+    codePh: "Marşrut kodu (məs: 141E, 171)",
+    namePh: "İcma adı (məs: 141E sərnişinləri)",
+    cancel: "Ləğv et",
+    createBtn: "Yarat (+10 xal)",
+    pointsTitle: "Xallar necə qazanılır?",
+    understood: "Başa düşdüm"
+  },
+  en: {
+    splashSub: "Every route has a story,\nevery passenger has a voice.",
+    startBtn: "Start journey",
+    guestBtn: "Continue as guest",
+    createAccBtn: "Create account to participate",
+    online: "online",
+    login: "Sign in",
+    searchPlaceholder: "Search community (e.g. 125, Koroglu)...",
+    fActive: "🔥 Most active",
+    fMembers: "👥 Most members",
+    fNewest: "🆕 Newly created",
+    fPublic: "🌐 Public communities",
+    fPrivate: "🔒 Private communities",
+    communities: "Communities",
+    ranking: "Ranking",
+    profile: "Profile",
+    rankTitle: "Ranking",
+    rankSub: "Earn points for useful traffic updates and active participation.",
+    infoBtn: "ℹ️ How to earn points?",
+    weekly: "Weekly",
+    total: "All time",
+    guestNick: "Guest passenger",
+    guestStatus: "View-only mode",
+    memberStatus: "Registered passenger",
+    totalScore: "Total points",
+    statusLabel: "Status",
+    commLabel: "Communities",
+    msgLabel: "Messages",
+    menuSettings: "⚙️ Settings & Notifications",
+    menuLogout: "🚪 Log out",
+    reqTitle: "Pending join requests",
+    roadStatus: "Road status",
+    roadSub: "Separate from chat messages",
+    stTixac: "🔴 Traffic",
+    stAciq: "🟢 Clear",
+    stGeldi: "🚌 Arrived",
+    stDolu: "⚠️ Full",
+    guestBarText: "Create an account to send messages and vote.",
+    registerBtn: "Sign up",
+    msgPlaceholder: "Write a traffic update or message...",
+    sendBtn: "Send",
+    settings: "Settings",
+    lang: "🌐 Language",
+    darkMode: "🌙 Dark mode",
+    notif: "🔔 Notifications",
+    about: "ℹ️ About app",
+    support: "💬 Support & contact",
+    changeNick: "✏️ Change nickname",
+    logout: "🚪 Log out",
+    deleteAcc: "🗑️ Delete account",
+    authTitle: "Create Busizgo account",
+    authDesc: "Just 1 step: pick a nickname to chat, vote, and join the ranking.",
+    later: "Later",
+    confirm: "Confirm",
+    createGrpTitle: "Create new community",
+    codePh: "Route code (e.g. 141E, 171)",
+    namePh: "Community name (e.g. 141E riders)",
+    cancel: "Cancel",
+    createBtn: "Create (+10 pts)",
+    pointsTitle: "How are points earned?",
+    understood: "Got it"
+  },
+  ru: {
+    splashSub: "У каждого маршрута своя история,\nу каждого пассажира — свой голос.",
+    startBtn: "Начать поездку",
+    guestBtn: "Продолжить как гость",
+    createAccBtn: "Создать аккаунт для участия",
+    online: "онлайн",
+    login: "Войти",
+    searchPlaceholder: "Поиск сообщества (напр. 125, Кёроглу)...",
+    fActive: "🔥 Самые активные",
+    fMembers: "👥 Больше участников",
+    fNewest: "🆕 Новые",
+    fPublic: "🌐 Публичные",
+    fPrivate: "🔒 Приватные",
+    communities: "Сообщества",
+    ranking: "Рейтинг",
+    profile: "Профиль",
+    rankTitle: "Рейтинг",
+    rankSub: "Зарабатывайте баллы за полезные новости о дороге и активность.",
+    infoBtn: "ℹ️ Как получить баллы?",
+    weekly: "Недельный",
+    total: "Общий",
+    guestNick: "Гость",
+    guestStatus: "Только просмотр",
+    memberStatus: "Зарегистрированный пассажир",
+    totalScore: "Всего баллов",
+    statusLabel: "Статус",
+    commLabel: "Сообщества",
+    msgLabel: "Сообщения",
+    menuSettings: "⚙️ Настройки и уведомления",
+    menuLogout: "🚪 Выйти из аккаунта",
+    reqTitle: "Ожидающие заявки",
+    roadStatus: "Ситуация на дороге",
+    roadSub: "Отдельно от сообщений чата",
+    stTixac: "🔴 Пробка",
+    stAciq: "🟢 Свободно",
+    stGeldi: "🚌 Приехал",
+    stDolu: "⚠️ Переполнен",
+    guestBarText: "Создайте аккаунт, чтобы писать и голосовать.",
+    registerBtn: "Регистрация",
+    msgPlaceholder: "Напишите новость о дороге или сообщение...",
+    sendBtn: "Отправить",
+    settings: "Настройки",
+    lang: "🌐 Язык",
+    darkMode: "🌙 Тёмный режим",
+    notif: "🔔 Уведомления",
+    about: "ℹ️ О приложении",
+    support: "💬 Поддержка и контакты",
+    changeNick: "✏️ Сменить никнейм",
+    logout: "🚪 Выйти",
+    deleteAcc: "🗑️ Удалить аккаунт",
+    authTitle: "Создать аккаунт Busizgo",
+    authDesc: "Всего 1 шаг: выберите никнейм, чтобы писать, голосовать и попасть в рейтинг.",
+    later: "Позже",
+    confirm: "Подтвердить",
+    createGrpTitle: "Создать сообщество",
+    codePh: "Код маршрута (напр. 141E, 171)",
+    namePh: "Название (напр. Пассажиры 141E)",
+    cancel: "Отмена",
+    createBtn: "Создать (+10 б.)",
+    pointsTitle: "Как начисляются баллы?",
+    understood: "Понятно"
+  }
+};
+
 function applyLanguage(lang) {
   const t = translations[lang] || translations.az;
+  document.documentElement.lang = lang;
 
+  // 1. Açılış ekranı (Splash)
+  const splashSub = document.querySelector(".splash-sub");
+  if (splashSub) splashSub.innerHTML = t.splashSub.replace("\n", "<br>");
+  const startBtn = document.querySelector(".splash-btn-main span:first-child");
+  if (startBtn) startBtn.textContent = t.startBtn;
+  const guestBtn = document.querySelector(".splash-btn-outline span");
+  if (guestBtn) guestBtn.textContent = t.guestBtn;
+  const createAccBtn = document.querySelector(".splash-btn-link span");
+  if (createAccBtn) createAccBtn.textContent = t.createAccBtn;
+
+  // 2. Üst başlıq
+  const headerBtn = document.getElementById("headerAuthBtn");
+  if (headerBtn && !myProfile) headerBtn.textContent = t.login;
+
+  // 3. Axtarış + Filter menyusu
+  const searchEl = document.getElementById("groupSearchInput") || document.getElementById("groupSearch");
+  if (searchEl) searchEl.placeholder = t.searchPlaceholder;
+  const fBtns = document.querySelectorAll("#filterDropdown button");
+  if (fBtns.length >= 5) {
+    fBtns[0].textContent = t.fActive;
+    fBtns[1].textContent = t.fMembers;
+    fBtns[2].textContent = t.fNewest;
+    fBtns[3].textContent = t.fPublic;
+    fBtns[4].textContent = t.fPrivate;
+  }
+
+  // 4. Aşağı menyu
   const navSpans = document.querySelectorAll(".bottom-nav .nav-btn span:last-child");
   if (navSpans.length >= 3) {
     navSpans[0].textContent = t.communities;
@@ -854,35 +1071,116 @@ function applyLanguage(lang) {
     navSpans[2].textContent = t.profile;
   }
 
-  const searchEl = document.getElementById("groupSearchInput") || document.getElementById("groupSearch");
-  if (searchEl) searchEl.placeholder = t.searchPlaceholder;
-
+  // 5. Reytinq səhifəsi
   const rankTitle = document.querySelector("#tab-rank .section-title");
   const rankSub = document.querySelector("#tab-rank .section-sub");
+  const infoChip = document.querySelector("#tab-rank .info-chip-btn");
   if (rankTitle) rankTitle.textContent = t.rankTitle;
   if (rankSub) rankSub.textContent = t.rankSub;
-
+  if (infoChip) infoChip.textContent = t.infoBtn;
   const rankTabs = document.querySelectorAll(".rank-tab-btn");
   if (rankTabs.length >= 2) {
     rankTabs[0].textContent = t.weekly;
     rankTabs[1].textContent = t.total;
   }
 
+  // 6. Profil səhifəsi
+  if (!myProfile) {
+    const pNick = document.getElementById("profileNick");
+    const pStatus = document.getElementById("profileStatus");
+    if (pNick) pNick.textContent = t.guestNick;
+    if (pStatus) pStatus.textContent = t.guestStatus;
+  } else {
+    const pStatus = document.getElementById("profileStatus");
+    if (pStatus) pStatus.textContent = t.memberStatus;
+  }
+  const statBoxes = document.querySelectorAll("#tab-profile .stat-box span");
+  if (statBoxes.length >= 2) {
+    statBoxes[0].textContent = t.totalScore;
+    statBoxes[1].textContent = t.statusLabel;
+  }
+  const statCards = document.querySelectorAll("#tab-profile .stat-card span");
+  if (statCards.length >= 2) {
+    statCards[0].textContent = t.commLabel;
+    statCards[1].textContent = t.msgLabel;
+  }
+  const pMenuBtns = document.querySelectorAll("#tab-profile .profile-menu-item span:first-child");
+  if (pMenuBtns.length >= 2) {
+    pMenuBtns[0].textContent = t.menuSettings;
+    pMenuBtns[1].textContent = t.menuLogout;
+  }
+  const reqTitle = document.querySelector("#ownerRequestsBox h3");
+  if (reqTitle) reqTitle.textContent = t.reqTitle;
+
+  // 7. Çat ekranı & Yol vəziyyəti
+  const roadHead = document.querySelector(".status-head span");
+  const roadSub = document.querySelector(".status-head small");
+  if (roadHead) roadHead.textContent = t.roadStatus;
+  if (roadSub) roadSub.textContent = t.roadSub;
+  const stBtns = document.querySelectorAll(".status-grid .st-btn span");
+  if (stBtns.length >= 4) {
+    stBtns[0].textContent = t.stTixac;
+    stBtns[1].textContent = t.stAciq;
+    stBtns[2].textContent = t.stGeldi;
+    stBtns[3].textContent = t.stDolu;
+  }
+  const guestBarSpan = document.querySelector("#guestBar span");
+  const guestBarBtn = document.querySelector("#guestBar button");
+  if (guestBarSpan) guestBarSpan.textContent = t.guestBarText;
+  if (guestBarBtn) guestBarBtn.textContent = t.registerBtn;
+  const msgInput = document.getElementById("messageInput");
+  const sendBtn = document.querySelector(".send-btn");
+  if (msgInput) msgInput.placeholder = t.msgPlaceholder;
+  if (sendBtn) sendBtn.textContent = t.sendBtn;
+
+  // 8. Ayarlar modalı
   const settingsTitle = document.querySelector("#settingsModal h3");
   if (settingsTitle) settingsTitle.textContent = t.settings;
-
   const settingRows = document.querySelectorAll("#settingsModal .settings-row span:first-child");
   if (settingRows.length >= 3) {
     settingRows[0].textContent = t.lang;
     settingRows[1].textContent = t.darkMode;
     settingRows[2].textContent = t.notif;
   }
-
   const settingLinks = document.querySelectorAll("#settingsModal > .modal-card > .settings-list > .settings-link");
   if (settingLinks.length >= 2) {
     settingLinks[0].textContent = t.about;
     settingLinks[1].textContent = t.support;
   }
+  const regLinks = document.querySelectorAll("#registeredOnlySettings .settings-link");
+  if (regLinks.length >= 3) {
+    regLinks[0].textContent = t.changeNick;
+    regLinks[1].textContent = t.logout;
+    regLinks[2].textContent = t.deleteAcc;
+  }
+
+  // 9. Digər modallar
+  const authTitle = document.querySelector("#authModal h3");
+  const authDesc = document.querySelector("#authModal .modal-desc");
+  const authBtns = document.querySelectorAll("#authModal .modal-actions button");
+  if (authTitle) authTitle.textContent = t.authTitle;
+  if (authDesc) authDesc.textContent = t.authDesc;
+  if (authBtns.length >= 2) {
+    authBtns[0].textContent = t.later;
+    authBtns[1].textContent = t.confirm;
+  }
+
+  const grpTitle = document.querySelector("#createGroupModal h3");
+  const grpCode = document.getElementById("newCodeInput");
+  const grpName = document.getElementById("newNameInput");
+  const grpBtns = document.querySelectorAll("#createGroupModal .modal-actions button");
+  if (grpTitle) grpTitle.textContent = t.createGrpTitle;
+  if (grpCode) grpCode.placeholder = t.codePh;
+  if (grpName) grpName.placeholder = t.namePh;
+  if (grpBtns.length >= 2) {
+    grpBtns[0].textContent = t.cancel;
+    grpBtns[1].textContent = t.createBtn;
+  }
+
+  const pInfoTitle = document.querySelector("#pointsInfoModal h3");
+  const pInfoBtn = document.querySelector("#pointsInfoModal .modal-actions button");
+  if (pInfoTitle) pInfoTitle.textContent = t.pointsTitle;
+  if (pInfoBtn) pInfoBtn.textContent = t.understood;
 }
 
 function changeLanguage(lang) {
