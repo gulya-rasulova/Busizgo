@@ -1173,3 +1173,30 @@ body.dark-mode .points-info-list li {
   color: #f8fafc;
 }
 
+/* Şifrəli giriş tabları */
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.auth-mode-tabs button {
+  border: none;
+  background: transparent;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+}
+.auth-mode-tabs button.active {
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+body.dark-mode .auth-mode-tabs { background: #1e293b; }
+body.dark-mode .auth-mode-tabs button.active { background: #334155; color: #fff; }
