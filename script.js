@@ -1,12 +1,11 @@
 const firebaseConfig = {
-  apiKey: "AIzaSyB_wz3tk_erp5yGLI0RYB5kf7TTC9_l6Sw",
-  authDomain: "baku-bus-f7a23.firebaseapp.com",
-  databaseURL: "https://baku-bus-f7a23-default-rtdb.firebaseio.com",
-  projectId: "baku-bus-f7a23",
-  storageBucket: "baku-bus-f7a23.firebasestorage.app",
-  messagingSenderId: "893451378482",
-  appId: "1:893451378482:web:07360fffaab1c51f76412b",
-  measurementId: "G-BVNP2VN6Y7"
+  apiKey: "AIzaSyDWUB3E2QnLWst7FN9bNG_0d5KLZGo6QAk",
+  authDomain: "busizgo.firebaseapp.com",
+  databaseURL: "https://busizgo-default-rtdb.firebaseio.com",
+  projectId: "busizgo",
+  storageBucket: "busizgo.firebasestorage.app",
+  messagingSenderId: "801700228794",
+  appId: "1:801700228794:web:4f81b0b10c67fd32031c83"
 };
 
 if (!firebase.apps.length) {
