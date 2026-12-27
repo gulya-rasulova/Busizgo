@@ -441,6 +441,7 @@ async function createGroup() {
     });
     addScore(3);
     db.ref(`users/${currentUid}/joinedCount`).transaction((c) => (c || 0) + 1);
+    await db.ref(`users/${currentUid}/following/${code}`).set(true);
 
   }
 
