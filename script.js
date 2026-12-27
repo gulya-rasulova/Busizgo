@@ -285,27 +285,66 @@ function addScore(points) {
 
 
 // İcmalar siyahısı (Axtarış + Filtr)
-function setGroupFilter(filter, btn) {
-  currentFilter = filter;
-  document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
-  btn.classList.add("active");
+let currentAdvancedFilter = "active";
+
+function toggleFilterMenu() {
+  const menu = document.getElementById("filterDropdown");
+  if (menu) menu.hidden = !menu.hidden;
+}
+
+function applyGroupFilter(type, btn) {
+  currentAdvancedFilter = type;
+  document.querySelectorAll("#filterDropdown button").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const menu = document.getElementById("filterDropdown");
+  if (menu) menu.hidden = true;
   renderGroupsList();
 }
 
+// Kənara klikləyəndə filter menyusunu bağla
+document.addEventListener("click", (e) => {
+  const wrap = document.querySelector(".search-filter-wrap");
+  const menu = document.getElementById("filterDropdown");
+  if (wrap && menu && !wrap.contains(e.target)) {
+    menu.hidden = true;
+  }
+});
+
 function renderGroupsList() {
   const container = document.getElementById("groupsList");
-  const q = document.getElementById("groupSearchInput").value.trim().toLowerCase();
+  const searchEl = document.getElementById("groupSearchInput") || document.getElementById("groupSearch");
+  const q = searchEl ? searchEl.value.trim().toLowerCase() : "";
   container.innerHTML = "";
 
-  const entries = Object.entries(allChannels).filter(([code, info]) => {
+  let entries = Object.entries(allChannels).filter(([code, info]) => {
     const type = info.type || "public";
-    if (currentFilter !== "all" && type !== currentFilter) return false;
+    if (currentAdvancedFilter === "public" && type !== "public") return false;
+    if (currentAdvancedFilter === "private" && type !== "private") return false;
     const name = (info.name || code).toLowerCase();
     return code.toLowerCase().includes(q) || name.includes(q);
   });
 
+  // Seçilən filtrə görə sırala
+  entries.sort((a, b) => {
+    const infoA = a[1], infoB = b[1];
+    if (currentAdvancedFilter === "active") {
+      const msgA = infoA.chat ? Object.keys(infoA.chat).length : 0;
+      const msgB = infoB.chat ? Object.keys(infoB.chat).length : 0;
+      return msgB - msgA;
+    }
+    if (currentAdvancedFilter === "members") {
+      const memA = infoA.members ? Object.keys(infoA.members).length : (Number(infoA.memberCount) || 0);
+      const memB = infoB.members ? Object.keys(infoB.members).length : (Number(infoB.memberCount) || 0);
+      return memB - memA;
+    }
+    if (currentAdvancedFilter === "newest") {
+      return (Number(infoB.createdAt) || 0) - (Number(infoA.createdAt) || 0);
+    }
+    return 0;
+  });
+
   if (!entries.length) {
-    container.innerHTML = `<p style="text-align:center;color:#667085;padding:30px 16px;font-size:14px;">İcma tapılmadı.</p>`;
+    container.innerHTML = `<p style="text-align:center;color:#667085;padding:30px 16px;">İcma tapılmadı.</p>`;
     return;
   }
 
@@ -315,6 +354,7 @@ function renderGroupsList() {
     const last = msgs.length ? msgs[msgs.length - 1] : null;
     const preview = last ? `${last.author}: ${last.text}` : "Hələ mesaj yoxdur";
     const time = last ? formatTime(last.time) : "";
+    const memberCount = info.members ? Object.keys(info.members).length : (Number(info.memberCount) || 0);
 
     const row = document.createElement("div");
     row.className = "group-row";
@@ -323,7 +363,7 @@ function renderGroupsList() {
       <div class="group-avatar">${escapeHtml(code.slice(0, 4))}</div>
       <div class="group-mid">
         <div class="group-top">
-          <span class="group-name">${escapeHtml(info.name || code)}</span>
+          <span class="group-name">${escapeHtml(info.name || code)} <span class="group-member-count">• 👥 ${memberCount}</span></span>
           <span class="group-time">${time}</span>
         </div>
         <div class="group-bottom">
@@ -759,4 +799,26 @@ function updateProfileStats() {
 if (localStorage.getItem("busizgo_dark") === "1") {
   document.body.classList.add("dark-mode");
 }
+let currentAdvancedFilter = "active";
 
+function toggleFilterMenu() {
+  const menu = document.getElementById("filterDropdown");
+  if (menu) menu.hidden = !menu.hidden;
+}
+
+function applyGroupFilter(type, btn) {
+  currentAdvancedFilter = type;
+  document.querySelectorAll("#filterDropdown button").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  document.getElementById("filterDropdown").hidden = true;
+  if (typeof renderGroups === "function") renderGroups();
+}
+
+// Kənara klikləyəndə filter menyusunu bağla
+document.addEventListener("click", (e) => {
+  const wrap = document.querySelector(".search-filter-wrap");
+  const menu = document.getElementById("filterDropdown");
+  if (wrap && menu && !wrap.contains(e.target)) {
+    menu.hidden = true;
+  }
+});
