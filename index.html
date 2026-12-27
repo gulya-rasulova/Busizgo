@@ -243,18 +243,27 @@
     </div>
   </section>
 
-  <!-- MODAL: QEYDİYYAT (NICKNAME SEÇİMİ) -->
-  <div id="authModal" class="modal-backdrop" hidden>
-    <div class="modal-card">
-      <h3>Busizgo hesabı yarat</h3>
-      <p class="modal-desc">Cəmi 1 addım: öz ləqəbini (nickname) seç, mesaj yaz, səs ver və reytinqə düş.</p>
-      <input type="text" id="authNickInput" placeholder="Məs: BakuTraveller, 141E Rider" maxlength="20" />
-      <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal('authModal')">Sonra</button>
-        <button class="btn-primary" onclick="registerUser()">Təsdiqlə</button>
-      </div>
+  <!-- MODAL: QEYDİYYAT / GİRİŞ -->
+<div id="authModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <h3 id="authModalTitle">Busizgo hesabı yarat</h3>
+    <p class="modal-desc" id="authModalDesc">E-poçt və şifrə ilə hesab yarat ki, başqa cihazdan da xallarınla daxil ola biləsən.</p>
+
+    <div class="auth-mode-tabs">
+      <button type="button" id="tabRegister" class="active" onclick="setAuthMode('register')">Qeydiyyat</button>
+      <button type="button" id="tabLogin" onclick="setAuthMode('login')">Daxil ol</button>
+    </div>
+
+    <input type="text" id="authNickInput" placeholder="Ləqəb (məs: BakuTraveller)" maxlength="20" />
+    <input type="email" id="authEmailInput" placeholder="E-poçt ünvanı" />
+    <input type="password" id="authPassInput" placeholder="Şifrə (ən azı 6 simvol)" />
+
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" onclick="closeModal('authModal')">Sonra</button>
+      <button type="button" class="btn-primary" id="authSubmitBtn" onclick="submitAuthForm()">Təsdiqlə</button>
     </div>
   </div>
+</div>
 
   <!-- MODAL: YENİ İCMA YARAT -->
   <div id="createGroupModal" class="modal-backdrop" hidden>
