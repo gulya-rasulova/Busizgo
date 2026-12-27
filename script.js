@@ -793,56 +793,6 @@ function toggleNotifications(isOn) {
   localStorage.setItem("busizgo_notif", isOn ? "1" : "0");
 }
 
-const translations = {
-  az: {
-    communities: "İcmalar",
-    ranking: "Reytinq",
-    profile: "Profil",
-    searchPlaceholder: "İcma axtar (məs: 125, Koroğlu)...",
-    settings: "Ayarlar",
-    lang: "🌐 Dil",
-    darkMode: "🌙 Tünd rejim",
-    notif: "🔔 Bildirişlər",
-    about: "ℹ️ Tətbiq haqqında",
-    support: "💬 Dəstək və əlaqə",
-    rankTitle: "Reytinq",
-    rankSub: "Faydalı yol xəbərləri və aktiv iştiraka görə xal topla.",
-    weekly: "Həftəlik",
-    total: "Ümumi"
-  },
-  en: {
-    communities: "Communities",
-    ranking: "Ranking",
-    profile: "Profile",
-    searchPlaceholder: "Search community (e.g. 125, Koroglu)...",
-    settings: "Settings",
-    lang: "🌐 Language",
-    darkMode: "🌙 Dark mode",
-    notif: "🔔 Notifications",
-    about: "ℹ️ About app",
-    support: "💬 Support & contact",
-    rankTitle: "Ranking",
-    rankSub: "Earn points for useful traffic updates and active participation.",
-    weekly: "Weekly",
-    total: "All time"
-  },
-  ru: {
-    communities: "Сообщества",
-    ranking: "Рейтинг",
-    profile: "Профиль",
-    searchPlaceholder: "Поиск сообщества (напр. 125, Кёроглу)...",
-    settings: "Настройки",
-    lang: "🌐 Язык",
-    darkMode: "🌙 Тёмный режим",
-    notif: "🔔 Уведомления",
-    about: "ℹ️ О приложении",
-    support: "💬 Поддержка и контакты",
-    rankTitle: "Рейтинг",
-    rankSub: "Зарабатывайте баллы за полезные новости о дороге и активность.",
-    weekly: "Недельный",
-    total: "Общий"
-  }
-};
 
 const translations = {
   az: {
