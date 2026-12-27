@@ -150,6 +150,70 @@ function openCreateGroupModal() {
   }
   openModal("createGroupModal");
 }
+let authMode = "register";
+
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+  document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+  document.getElementById("authNickInput").hidden = (mode === "login");
+  document.getElementById("authModalTitle").textContent =
+    mode === "register" ? "Busizgo hesabı yarat" : "Hesaba daxil ol";
+  document.getElementById("authSubmitBtn").textContent =
+    mode === "register" ? "Təsdiqlə" : "Daxil ol";
+}
+
+async function submitAuthForm() {
+  const email = document.getElementById("authEmailInput").value.trim();
+  const pass = document.getElementById("authPassInput").value;
+  const nick = document.getElementById("authNickInput").value.trim();
+  const btn = document.getElementById("authSubmitBtn");
+
+  if (!email || pass.length < 6) {
+    alert("Düzgün e-poçt və ən azı 6 simvollu şifrə daxil et.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Gözləyin...";
+
+  try {
+    if (authMode === "register") {
+      if (nick.length < 2 || nick.length > 20) {
+        alert("Ləqəb 2 ilə 20 simvol arasında olmalıdır.");
+        btn.disabled = false;
+        btn.textContent = "Təsdiqlə";
+        return;
+      }
+
+      const cred = await auth.createUserWithEmailAndPassword(email, pass);
+      currentUid = cred.user.uid;
+
+      const profile = { nickname: nick, email, score: 0, createdAt: Date.now() };
+      await db.ref(`users/${currentUid}`).set(profile);
+      myProfile = profile;
+      alert(`Xoş gəldin, ${nick}! Hesabın yaradıldı.`);
+    } else {
+      const cred = await auth.signInWithEmailAndPassword(email, pass);
+      currentUid = cred.user.uid;
+      const snap = await db.ref(`users/${currentUid}`).once("value");
+      myProfile = snap.val();
+      alert(`Yenidən xoş gəldin, ${myProfile ? myProfile.nickname : "Sərnişin"}!`);
+    }
+
+    document.getElementById("authEmailInput").value = "";
+    document.getElementById("authPassInput").value = "";
+    document.getElementById("authNickInput").value = "";
+    updateAuthUI();
+    closeModal("authModal");
+    goHome();
+  } catch (err) {
+    alert("Xəta: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === "register" ? "Təsdiqlə" : "Daxil ol";
+  }
+}
 
 // Qeydiyyat (Nickname seçimi)
 async function registerUser() {
@@ -1141,13 +1205,17 @@ function changeLanguage(lang) {
 applyLanguage(localStorage.getItem("busizgo_lang") || "az");
 
 
-function logoutUser() {
+async function logoutUser() {
   if (!confirm("Hesabdan çıxmaq istədiyinə əminsən?")) return;
+  try {
+    await auth.signOut();
+  } catch (e) {}
   myProfile = null;
   updateAuthUI();
   closeModal("settingsModal");
   goHome();
 }
+
 
 async function deleteAccount() {
   if (!currentUid || !myProfile) return;
