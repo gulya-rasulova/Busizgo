@@ -363,7 +363,7 @@ function renderGroupsList() {
       <div class="group-avatar">${escapeHtml(code.slice(0, 4))}</div>
       <div class="group-mid">
         <div class="group-top">
-          <span class="group-name">${escapeHtml(info.name || code)} <span class="group-member-count">• 👥 ${memberCount}</span></span>
+          <span class="group-name">${escapeHtml(info.name || code)} <span class="group-member-count">• 👥 ${memberCount} üzv</span></span>
           <span class="group-time">${time}</span>
         </div>
         <div class="group-bottom">
