@@ -269,8 +269,9 @@ function updateAuthUI() {
 
 function addScore(points) {
   if (!currentUid || !myProfile) return;
-  db.ref(`users/${currentUid}/score`).transaction((c) => (c || 0) + points);
+  db.ref(`users/${currentUid}/score`).transaction((c) => Math.max(0, (c || 0) + points));
 }
+
 
 // İcmalar siyahısı (Axtarış + Filtr)
 function setGroupFilter(filter, btn) {
@@ -589,8 +590,11 @@ async function deleteMessage(id) {
   const msg = snap.val();
   if (!msg || msg.clientId !== currentUid) return;
   if (!confirm("Mesaj silinsin?")) return;
+
   await ref.update({ deleted: true, deletedAt: Date.now() });
+  addScore(-1);
 }
+
 
 async function reportMessage(id) {
   if (!myProfile) { openAuthModal(); return; }
